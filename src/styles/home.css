@@ -1,48 +1,16 @@
-/* 06. Service catalogue and pickup process */
-.services,
+/* Pickup process */
 .steps {
   margin-top: 44px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
+  gap: 6%;
 }
-.services article {
-  padding: 30px;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: start;
-  flex-direction: column;
-  transition: border-color 0.2s;
-}
-.services article:hover {
-  border-color: #f78a5d;
-}
-.services h3,
 .steps h3 {
   margin-top: 24px;
-}
-.services p {
-  margin-bottom: 22px;
-}
-.services a {
-  margin-top: auto;
-  font-weight: 650;
-  font-size: 0.94rem;
-  color: var(--rust);
-}
-.services a:hover {
-  text-decoration: underline;
-}
-.accent {
-  color: var(--action);
 }
 #how-it-works,
 #delivery {
   background: var(--cloud);
-}
-.steps {
-  gap: 6%;
 }
 .steps li {
   position: relative;
@@ -59,35 +27,10 @@
   color: white;
   background: var(--ink);
 }
-#corporate .btn {
-  margin-top: 26px;
-}
-.checklist li {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  font-weight: 620;
-  padding: 14px 0;
-}
-.checklist li + li {
-  border-top: 1px solid var(--border);
-}
-.checklist svg {
-  color: var(--action);
-}
-@media (max-width: 960px) {
-  .services {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 @media (max-width: 760px) {
-  .services,
   .steps {
     grid-template-columns: 1fr;
-    gap: 16px;
     margin-top: 28px;
-  }
-  .steps {
     gap: 28px;
   }
   .steps li {

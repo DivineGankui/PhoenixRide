@@ -21,7 +21,7 @@ export function useSectionNavigation(header) {
   const pending = useRef(null)
 
   useEffect(() => {
-    const sections = [...document.querySelectorAll('main > section[id], footer#contact')]
+    const sections = [...document.querySelectorAll('main > section[id]')]
     let frame
     let settle
 

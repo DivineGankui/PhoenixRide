@@ -1,5 +1,3 @@
-import { Motorbike, Zap, Truck, Plane, Building2, ShoppingBag } from 'lucide-react'
-
 export const navItems = [
   ['home', 'Home'],
   ['services', 'Services'],
@@ -15,32 +13,32 @@ export const corporateService = 'Corporate Delivery'
 export const services = [
   {
     name: 'Local Delivery',
-    icon: Motorbike,
+    scene: 'scooter',
     description: 'Send documents and parcels within Accra and surrounding areas.',
   },
   {
     name: 'Same-Day Delivery',
-    icon: Zap,
+    scene: 'express',
     description: 'Request pickup and delivery today for time-sensitive items.',
   },
   {
     name: 'Nationwide Delivery',
-    icon: Truck,
+    scene: 'van',
     description: 'Reach customers, friends and family across Ghana.',
   },
   {
     name: 'International Delivery',
-    icon: Plane,
+    scene: 'flight',
     description: 'Ask about destinations, transit times and shipping outside Ghana.',
   },
   {
     name: corporateService,
-    icon: Building2,
+    scene: 'office',
     description: 'Plan regular pickups and bulk dispatches for your business.',
   },
   {
     name: 'Food & E-commerce',
-    icon: ShoppingBag,
+    scene: 'shop',
     description: 'Deliver meals and online store orders to your customers.',
   },
 ]

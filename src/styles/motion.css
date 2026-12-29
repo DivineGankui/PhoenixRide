@@ -67,17 +67,17 @@
 .services article.entered {
   animation-name: fade-in;
 }
-.services .entered > :not(a) {
+.services .entered .service-info {
   animation: arrive 0.48s var(--ease-out) var(--wait, 0ms) backwards;
 }
-:is(.footer-grid, .benefits, .checklist, .steps) > :nth-child(2),
+:is(.footer-grid, .benefits, .steps) > :nth-child(2),
 .split > .entered:nth-child(2) {
   --wait: 85ms;
 }
-:is(.footer-grid, .benefits, .checklist, .steps) > :nth-child(3) {
+:is(.footer-grid, .benefits, .steps) > :nth-child(3) {
   --wait: 165ms;
 }
-:is(.benefits, .checklist) > :nth-child(4) {
+:is(.benefits) > :nth-child(4) {
   --wait: 245ms;
 }
 @media (min-width: 961px) {
@@ -155,8 +155,7 @@ header {
   animation: pop 0.55s var(--spring) calc(var(--wait, 0ms) + 110ms) backwards;
 }
 .benefits .icon,
-.steps .icon,
-.services .accent {
+.steps .icon {
   transition:
     transform 0.4s var(--spring),
     background 0.3s,
@@ -188,9 +187,6 @@ header {
   position: absolute;
   inset: 0;
   border-radius: 16px;
-}
-.services article:is(:hover, :focus-within) .accent {
-  transform: translate(5px, -3px) rotate(-6deg) scale(1.12);
 }
 .services article:is(:hover, :focus-within) a {
   text-decoration: underline;
@@ -228,7 +224,6 @@ header {
 .steps li.entered:nth-child(2)::before {
   animation-delay: 0.72s;
 }
-.checklist .entered svg path,
 .status li svg path {
   stroke-dasharray: 32;
   animation: check 0.55s ease-out calc(0.18s + var(--wait, 0ms)) backwards;
@@ -448,22 +443,12 @@ footer a:not(.brand):hover {
   transition: none !important;
 }
 :root.reduce-motion
-  :is(.btn, .brand-symbol, .icon, .accent, .services article, footer a, .btn svg, .review button) {
+  :is(.btn, .brand-symbol, .icon, .services article, footer a, .btn svg, .review button) {
   transform: none !important;
   translate: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root
-    :is(
-      .btn,
-      .brand-symbol,
-      .icon,
-      .accent,
-      .services article,
-      footer a,
-      .btn svg,
-      .review button
-    ) {
+  :root :is(.btn, .brand-symbol, .icon, .services article, footer a, .btn svg, .review button) {
     transform: none !important;
     translate: none !important;
   }

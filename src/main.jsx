@@ -5,6 +5,7 @@ import './styles/base.css'
 import './styles/home.css'
 import './styles/hero.css'
 import './styles/delivery.css'
+import './styles/sections.css'
 
 import './styles/motion.css'
 

@@ -170,7 +170,7 @@ export function Header() {
 // 02. Contact links and motion preference
 export function Footer({ motion }) {
   return (
-    <footer id="contact">
+    <footer>
       <div className="wrap">
         <div className="footer-grid">
           <div data-reveal>
@@ -179,7 +179,7 @@ export function Footer({ motion }) {
           </div>
           <div data-reveal>
             <h2>Explore</h2>
-            {navItems.slice(1, 5).map(([id, label]) => (
+            {navItems.slice(1).map(([id, label]) => (
               <a key={id} href={'#' + id}>
                 {label}
               </a>

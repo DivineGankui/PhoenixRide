@@ -1,0 +1,479 @@
+/* 01. Illustrated service catalogue */
+.services {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 40px;
+}
+.services article {
+  --stage: #fff5ed;
+  --sun: #ffe3cb;
+  --distant: #ffdfc4;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 5px 18px #18273807;
+}
+.services article:nth-child(even) {
+  --stage: #edf5fb;
+  --sun: #ffebcf;
+  --distant: #d4e6f4;
+}
+.service-stage {
+  background: var(--stage);
+  color: var(--distant);
+  border-radius: 15px 15px 0 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.service-art {
+  width: 100%;
+  height: clamp(116px, 9.5vw, 144px);
+  display: block;
+}
+.service-info {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: 22px clamp(20px, 2vw, 30px) 24px;
+  flex: 1;
+}
+.service-info h3 {
+  font-size: clamp(1.25rem, 1.7vw, 1.48rem);
+  line-height: 1.2;
+}
+.service-info p {
+  line-height: 1.55;
+  margin: 9px 0 18px;
+}
+.service-info a {
+  margin-top: auto;
+  color: var(--rust);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.service-art .subject,
+.service-art .scenery,
+.service-art .streaks {
+  transform-origin: 50% 85%;
+  transition: transform 0.6s var(--ease-out);
+}
+.service-art .clock-hand {
+  transform-origin: 151px 75px;
+  transition: transform 0.85s var(--ease-out);
+}
+@keyframes pull-up {
+  from {
+    opacity: 0;
+    translate: -26px 0;
+  }
+}
+@keyframes lift-off {
+  from {
+    opacity: 0;
+    translate: -30px 20px;
+  }
+}
+.services .entered .subject {
+  animation: pull-up 0.78s var(--ease-out) var(--wait, 0s) backwards;
+}
+.services .entered .flight .subject {
+  animation-name: lift-off;
+}
+.services .entered :is(.shop, .office, .express) .subject {
+  animation-name: arrive;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :root:not(.reduce-motion) .services article:is(:hover, :focus-within) .subject {
+    transform: scale(1.08);
+  }
+  :root:not(.reduce-motion)
+    .services
+    article:is(:hover, :focus-within)
+    :is(.scooter, .van, .flight)
+    .subject {
+    transform: translateX(12px) scale(1.06);
+  }
+  :root:not(.reduce-motion) .services article:is(:hover, :focus-within) .scenery {
+    transform: translateX(-8px);
+  }
+  :root:not(.reduce-motion) .services article:is(:hover, :focus-within) .streaks {
+    transform: translateX(-16px);
+  }
+  :root:not(.reduce-motion) .services article:is(:hover, :focus-within) .clock-hand {
+    transform: rotate(285deg);
+  }
+}
+
+/* 02. Business photography and service details */
+.business,
+.contact-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;
+}
+.business-photo {
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  margin: 0 14px 14px 0;
+}
+.business-photo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 32% -14px -14px 26%;
+  background: var(--orange);
+  border-radius: 24px;
+}
+.business-photo img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 94% 50%;
+  border-radius: 22px;
+}
+.business-photo.entered {
+  animation: fade-in 0.65s ease-out;
+}
+.business-photo.entered img {
+  animation: uncover 0.95s var(--ease-out) backwards;
+}
+.business-photo.entered::before {
+  animation: draw 0.72s var(--ease-out) 0.18s backwards;
+  transform-origin: right;
+}
+@keyframes uncover {
+  from {
+    clip-path: inset(0 100% 0 0 round 22px);
+  }
+  to {
+    clip-path: inset(0 round 22px);
+  }
+}
+.business-copy,
+.contact-copy,
+.enquiry {
+  min-width: 0;
+}
+.business-copy h2,
+.contact-copy h2 {
+  text-wrap: balance;
+}
+.business-copy > p,
+.contact-copy > p {
+  font-size: 1.06rem;
+  max-width: 46ch;
+}
+.business-options {
+  margin: 24px 0 28px;
+  border-top: 1px solid var(--border);
+}
+.business-option {
+  border-bottom: 1px solid var(--border);
+}
+.business-option button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 0;
+  width: 100%;
+  text-align: left;
+  font:
+    750 1.1rem/1.45 Manrope,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.business-option button:is(:hover, :focus-visible) {
+  color: var(--rust);
+}
+.business-option svg {
+  flex: none;
+  color: var(--action);
+}
+.business-option .option-toggle {
+  margin-left: auto;
+  color: var(--ink);
+  transition: rotate 0.38s var(--ease-out);
+}
+.business-option [aria-expanded='true'] .option-toggle {
+  rotate: 45deg;
+  color: var(--rust);
+}
+.option-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.36s var(--ease-out),
+    opacity 0.28s;
+}
+.option-details[aria-hidden='false'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.option-details > div {
+  overflow: hidden;
+}
+.option-details p {
+  margin: 0;
+  padding: 0 16px 18px 36px;
+  line-height: 1.6;
+}
+
+/* 03. Contact details and email composer */
+.contact-section {
+  grid-template-columns: 0.9fr 1.1fr;
+}
+.contact-copy address {
+  margin-top: 28px;
+  font-style: normal;
+  display: grid;
+  gap: 18px;
+}
+.contact-copy address > * {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  width: fit-content;
+  max-width: 100%;
+}
+.contact-copy strong {
+  display: block;
+  font-size: 1.06rem;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.contact-copy .icon {
+  border-radius: 15px;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+}
+.contact-copy .icon svg {
+  width: 24px;
+}
+.contact-copy a:is(:hover, :focus-visible) .icon {
+  background: var(--action);
+  color: white;
+}
+.contact-copy a:is(:hover, :focus-visible) strong {
+  color: var(--rust);
+}
+.skyline {
+  display: block;
+  width: 100%;
+  max-width: 485px;
+  margin-top: 38px;
+}
+@keyframes trace-route {
+  from {
+    stroke-dashoffset: 120;
+  }
+}
+.contact-copy.entered .city-route {
+  animation: trace-route 3.6s ease-out;
+}
+.contact-copy.entered .city-pin {
+  transform-origin: 437px 75px;
+  animation: pop 0.52s var(--spring) 0.48s backwards;
+}
+.enquiry {
+  padding: clamp(24px, 3vw, 42px);
+  display: grid;
+  gap: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow:
+    0 18px 56px #1b335310,
+    0 4px 10px #1b335305;
+}
+.enquiry.entered {
+  animation: fade-in 0.55s ease-out;
+}
+.enquiry h3 {
+  font-size: 1.5rem;
+  margin-bottom: 6px;
+}
+.enquiry-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.enquiry .actions {
+  align-items: center;
+  gap: 12px 24px;
+}
+.copy-enquiry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.94rem;
+  font-weight: 650;
+  min-height: 44px;
+}
+.copy-enquiry:is(:hover, :focus-visible) {
+  color: var(--rust);
+}
+.enquiry [role='status'] {
+  font-size: 0.9rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* 04. Smaller screens */
+@media (max-width: 1050px) {
+  .contact-section,
+  .business {
+    gap: 36px;
+  }
+  .contact-section {
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+  .enquiry .btn {
+    padding-inline: 17px;
+  }
+  .enquiry .actions {
+    gap: 10px 14px;
+  }
+}
+@media (max-width: 960px) {
+  .services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .contact-section {
+    grid-template-columns: 1fr 1.3fr;
+  }
+  .enquiry-fields {
+    grid-template-columns: 1fr;
+  }
+  .business-photo img {
+    object-position: 86% 50%;
+  }
+  .enquiry .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .contact-copy strong {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 760px) {
+  .contact-section,
+  .business {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .business-photo {
+    height: clamp(230px, 67vw, 385px);
+    margin: 0 9px 9px 0;
+  }
+  .business-photo img {
+    object-position: 94% 42%;
+  }
+  .business-photo::before {
+    inset: 35% -9px -9px 20%;
+  }
+  .business-copy h2,
+  .contact-copy h2 {
+    text-wrap: pretty;
+  }
+  .business-copy > p,
+  .contact-copy > p {
+    font-size: 1rem;
+  }
+  .business-option button {
+    font-size: 1.04rem;
+    gap: 10px;
+  }
+  .option-details p {
+    padding-left: 32px;
+    padding-right: 0;
+  }
+  .skyline {
+    max-width: 360px;
+    margin-top: 25px;
+  }
+  .contact-copy address {
+    margin-top: 22px;
+    gap: 15px;
+  }
+  .enquiry {
+    padding: 22px 18px;
+    gap: 16px;
+  }
+  .enquiry h3 {
+    font-size: 1.3rem;
+  }
+  .contact-copy .icon {
+    width: 44px;
+    height: 44px;
+  }
+  .contact-copy address > * {
+    gap: 11px;
+  }
+}
+@media (max-width: 635px) {
+  .services {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-top: 28px;
+  }
+  .services article {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+  }
+  .service-stage {
+    border-radius: 15px 0 0 15px;
+  }
+  .service-art {
+    width: 121%;
+    max-width: 210px;
+    height: auto;
+  }
+  .service-art .streaks {
+    display: none;
+  }
+  .service-info {
+    padding: 18px 13px 18px 16px;
+  }
+  .service-info h3 {
+    font-size: 1.15rem;
+  }
+  .service-info p {
+    margin: 7px 0 12px;
+    line-height: 1.46;
+  }
+  .service-info a {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 380px) {
+  .services article {
+    grid-template-columns: 28% 1fr;
+  }
+  .service-info {
+    padding: 16px 12px;
+  }
+  .enquiry [role='status'] {
+    overflow-wrap: anywhere;
+  }
+  .contact-copy strong {
+    font-size: 0.94rem;
+  }
+  .business .btn {
+    padding-inline: 14px;
+    width: 100%;
+  }
+}

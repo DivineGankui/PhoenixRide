@@ -1,3 +1,4 @@
+import ServiceArt from './ServiceArt.jsx'
 import Slideshow from './Slideshow.jsx'
 import {
   Headset,
@@ -6,7 +7,6 @@ import {
   MapPinned,
   Package,
   ScanLine,
-  Check,
   ClipboardList,
   Motorbike,
   PackageCheck,
@@ -69,24 +69,36 @@ export function Hero({ reduced }) {
 
 export function Services({ onSelect }) {
   return (
-    <section id="services" className="wrap section">
+    <section id="services" className="wrap section" aria-labelledby="services-heading">
       <div data-reveal className="center">
         <div className="eyebrow">Our services</div>
-        <h2>What we deliver</h2>
+        <h2 id="services-heading">What we deliver</h2>
       </div>
       <div className="services">
-        {services.map(({ icon: Icon, name, description }) => (
+        {services.map(({ scene, name, description }) => (
           <article data-reveal key={name}>
-            <Icon className="accent" size={32} />
-            <h3>{name}</h3>
-            <p>{description}</p>
-            {name === corporateService ? (
-              <a href="#corporate">Explore business options</a>
-            ) : (
-              <a href="#delivery" onClick={() => onSelect(name)} aria-label={'Request ' + name}>
-                {name === 'International Delivery' ? 'Request a quote' : 'Book this service'}
-              </a>
-            )}
+            <div className="service-stage">
+              <ServiceArt scene={scene} />
+            </div>
+            <div className="service-info">
+              <h3>{name}</h3>
+              <p>{description}</p>
+              {name === corporateService ? (
+                <a href="#corporate">Explore business options</a>
+              ) : (
+                <a
+                  href="#delivery"
+                  onClick={() => onSelect(name)}
+                  aria-label={
+                    name === 'International Delivery'
+                      ? 'Request a quote for ' + name
+                      : 'Book this service: ' + name
+                  }
+                >
+                  {name === 'International Delivery' ? 'Request a quote' : 'Book this service'}
+                </a>
+              )}
+            </div>
           </article>
         ))}
       </div>
@@ -132,37 +144,6 @@ export function HowItWorks() {
           ))}
         </ol>
       </div>
-    </section>
-  )
-}
-
-export function Corporate({ onSelect }) {
-  return (
-    <section className="wrap section split" id="corporate">
-      <div data-reveal>
-        <div className="eyebrow">Corporate delivery</div>
-        <h2>Deliver for your business</h2>
-        <p>
-          Tell us how often you ship, how many orders you send and where they need to go. We’ll help
-          you plan a pickup schedule.
-        </p>
-        <a className="btn" href="#delivery" onClick={() => onSelect(corporateService)}>
-          Request a business quote
-        </a>
-      </div>
-      <ul className="checklist">
-        {[
-          'Recurring pickups',
-          'Bulk order dispatch',
-          'Flexible delivery options',
-          'Dedicated business support',
-        ].map((text) => (
-          <li data-reveal key={text}>
-            <Check />
-            {text}
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
