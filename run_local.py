@@ -44,7 +44,7 @@ def main():
     if result.strip().splitlines()[-1] == 'False':
         print('Create your local PhoenixRide administrator account.', flush=True)
         run(PYTHON, MANAGE, 'createsuperuser')
-    print('Website   http://127.0.0.1:8000/\nDispatch  http://127.0.0.1:8000/admin/', flush=True)
+    print('Website   http://127.0.0.1:8000/\nDispatch  http://127.0.0.1:8000/dashboard/', flush=True)
     run(PYTHON, MANAGE, 'runserver', '127.0.0.1:8000')
 
 

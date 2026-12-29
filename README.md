@@ -15,22 +15,27 @@ The launcher creates an isolated Python environment, installs Django, installs t
 - [Customer website](http://127.0.0.1:8000/)
 - [Book a delivery](http://127.0.0.1:8000/#delivery)
 - [Track a delivery](http://127.0.0.1:8000/#tracking)
-- [Dispatch administration](http://127.0.0.1:8000/admin/deliveries/delivery/)
+- [Delivery dashboard](http://127.0.0.1:8000/dashboard/)
+- [Django administration](http://127.0.0.1:8000/admin/deliveries/delivery/)
 
 Use the Django address for the built website. Apache alone cannot run the Python API. While editing React, leave Django running and use `npm run dev` in another terminal. Vite forwards /api requests to Django. Restart the launcher to rebuild the version served on port 8000.
 
 ## Booking and dispatch
 
 1. Enter the pickup, destination, service, name and phone. Review before submitting. The server validates the details, saves the request and returns a random tracking number. Keep the receipt number. No email or SMS is sent.
-2. Sign into the admin page, open Deliveries, search by tracking number, customer, phone or location, and open the request. Contact the customer about the price and pickup time.
+2. Sign into the delivery dashboard with your existing Django staff account, open Deliveries, search by tracking number, customer, phone or location, and open the request. Contact the customer about the price and pickup time.
 3. Save each change as it happens. The sequence is Request received, Confirmed, Picked up, Out for delivery and Delivered. Cancellation is possible before delivery. Both cancellation and delivery are final. The history records the staff account and time.
 4. Enter the number in Track Delivery or use the receipt link. The visible tracker refreshes every 30 seconds until a final stage. The illustration represents status and does not use GPS. The public lookup omits addresses, names, phone numbers, parcel contents and notes. The contact form remains an email composer.
 
-Use a separate staff account for each dispatcher. Grant staff status and the view and change permissions for Delivery. Reserve superuser access for the owner. To reset an administrator password locally, run the following from the project folder, replacing USERNAME.
+Use a separate staff account for each dispatcher. Grant staff status and the view permission for Delivery. Grant change for status updates and add for creating bookings. The dashboard and Django admin share one session. Signing out ends both. Reserve superuser access for the owner. To reset an administrator password locally, run the following from the project folder, replacing USERNAME.
 
 ```powershell
 & "$HOME\.phoenixride\venv\Scripts\python.exe" backend\manage.py changepassword USERNAME
 ```
+
+## Dashboard
+
+Open the dashboard at the Django address after a build. Select any total or queue to filter deliveries. The overview shows all-time counts and seven-day booking trends grouped by current status. Analytics covers bookings created in the selected period in Accra time. The activity log uses the time each status changed. Lists refresh every 30 seconds while visible with the details panel closed. Press / to search. Use the account menu to reduce motion.
 
 ## Storage and deployment
 

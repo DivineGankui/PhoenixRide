@@ -1,0 +1,7 @@
+{% extends "admin/index.html" %}
+{% block content %}
+  {% if perms.deliveries.view_delivery or perms.deliveries.change_delivery %}
+    <p><a class="button" href="{% url 'dispatch' %}">Open delivery dashboard</a></p>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

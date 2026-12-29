@@ -58,7 +58,11 @@ def parse_request(request, limit):
 @never_cache
 @require_POST
 def book(request):
-    data = parse_request(request, 12)
+    return create_booking(request)
+
+
+def create_booking(request, actor=None):
+    data = parse_request(request, 60 if actor else 12)
     if isinstance(data, HttpResponse):
         return data
     try:
@@ -77,7 +81,7 @@ def book(request):
     with transaction.atomic():
         order, created = Delivery.objects.get_or_create(request_id=key, defaults=form.cleaned_data)
         if created:
-            order.events.create(status=order.status)
+            order.events.create(status=order.status, actor=actor)
         elif any(getattr(order, k) != v for k, v in form.cleaned_data.items()):
             return error('This request ID is already in use.', 409)
     return JsonResponse({'number': order.number}, status=201 if created else 200)
