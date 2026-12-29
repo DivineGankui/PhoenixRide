@@ -1,174 +1,365 @@
-import { useState, useRef } from 'react'
-import { ChevronDown, Copy, Mail, MessageCircle, Pencil } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  ScanLine,
+  PackageCheck,
+  Pencil,
+  CircleDot,
+  MapPin,
+  Repeat2,
+  ClipboardCheck,
+} from 'lucide-react'
 import { services } from '../content.js'
-import { contact, prepareRequest, validateRequest } from '../delivery.js'
+import { post } from '../api.js'
+import { validateRequest, requiredFields } from '../delivery.js'
+import RouteSummary from './RouteSummary.jsx'
+import ParcelArt from './ParcelArt.jsx'
 
-const fields = [
-  ['name', 'Full name', 'Your full name', 'name'],
-  ['phone', 'Phone number', '059 123 4567', 'tel'],
-  ['pickup', 'Pickup location', 'Address or landmark'],
-  ['destination', 'Destination', 'Drop-off address'],
-]
+const empty = { name: '', phone: '', pickup: '', destination: '', package: '', notes: '' }
 
-function Review({ draft, onEdit }) {
+// 01. The customer explicitly submits only after reviewing the details.
+function Receipt({ number, onTrack, onReset }) {
   const [feedback, setFeedback] = useState('')
   async function copy() {
     try {
-      await navigator.clipboard.writeText(draft.message)
-      setFeedback('Request copied.')
+      await navigator.clipboard.writeText(number)
+      setFeedback('Tracking number copied.')
     } catch {
-      setFeedback('Select and copy the message above to send it manually.')
+      setFeedback('Select and copy the tracking number above.')
     }
   }
   return (
-    <section className="review">
-      <h3>Review your request</h3>
-      <p>
-        Send this message to PhoenixRide to request a quote. Your delivery is booked only once our
-        team confirms it.
-      </p>
-      <pre>{draft.message}</pre>
-      <div className="actions">
-        {draft.whatsapp && (
-          <a className="btn" href={draft.whatsapp} target="_blank" rel="noreferrer">
-            <MessageCircle />
-            Open WhatsApp
-          </a>
-        )}
-        <a className="btn" href={draft.email}>
-          <Mail />
-          Open email app
-        </a>
-        <button onClick={copy}>
-          <Copy />
-          Copy request
+    <div className="receipt">
+      <span className="icon">
+        <PackageCheck aria-hidden="true" />
+      </span>
+      <h3 tabIndex={-1}>Request received</h3>
+      <p>Save your tracking number. Our team will call to confirm the price and pickup time.</p>
+      <div className="receipt-number">
+        <strong>{number}</strong>
+        <button type="button" aria-label="Copy tracking number" onClick={copy}>
+          <Copy size={19} />
         </button>
-        <button onClick={onEdit}>
+      </div>
+      <span role="status">{feedback}</span>
+      <div className="actions">
+        <a className="btn" href="#tracking" onClick={() => onTrack({ number })}>
+          <ScanLine aria-hidden="true" />
+          Track delivery
+        </a>
+        <button type="button" onClick={onReset}>
+          Book another delivery
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function Review({ data, onEdit, onSubmit, busy, failure }) {
+  return (
+    <div className="review">
+      <div className="review-heading">
+        <h3>Review your request</h3>
+        <button type="button" disabled={busy} onClick={onEdit}>
           <Pencil />
           Edit details
         </button>
       </div>
-      <p role="status">{feedback}</p>
-      <p>You can also send the message directly to {contact.email}.</p>
-    </section>
+      <dl>
+        {[
+          ['Service', data.type],
+          ['Pickup', data.pickup],
+          ['Drop-off', data.destination],
+          ['Full name', data.name],
+          ['Phone', data.phone],
+          ['Package', data.package],
+          ['Notes', data.notes],
+        ].map(
+          ([key, value]) =>
+            value.trim() && (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd>{value.trim()}</dd>
+              </div>
+            ),
+        )}
+      </dl>
+      <p>Submit your request for a tracking number. We’ll call to confirm price and pickup time.</p>
+      <div className="actions">
+        <button className="btn" type="button" disabled={busy} onClick={onSubmit}>
+          <PackageCheck aria-hidden="true" />
+          {busy ? 'Submitting…' : 'Submit delivery request'}
+        </button>
+      </div>
+      {failure && <p role="alert">{failure}</p>}
+    </div>
   )
 }
 
-export default function Booking({ service, onSelect }) {
+export default function Booking({ service, onSelect, onTrack }) {
+  const [details, setDetails] = useState(empty)
   const [errors, setErrors] = useState({})
-  const [draft, setDraft] = useState(null)
-  const section = useRef(null)
-  const reviewing = draft && draft.type === service
+  const [reviewing, setReviewing] = useState(false)
+  const [swaps, setSwaps] = useState(0)
+  const panel = useRef(null)
+  const data = { ...details, type: service }
+  const issues = validateRequest(data)
+  const completion = requiredFields.filter((name) => !issues[name]).length / requiredFields.length
 
-  function show(next) {
-    setDraft(next)
+  // Keep one key per draft. A lost response can be retried without a second booking.
+  const submission = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState('')
+  const [receipt, setReceipt] = useState('')
+  async function submit() {
+    if (busy) return
+    setFailure('')
+    setBusy(true)
+    try {
+      const snapshot = JSON.stringify(data)
+      if (submission.current?.snapshot !== snapshot) {
+        submission.current = { snapshot, id: crypto.randomUUID() }
+      }
+      const { number } = await post('deliveries', { ...data, requestId: submission.current.id })
+      submission.current = null
+      setDetails(empty)
+      setErrors({})
+      setReviewing(false)
+      onSelect('')
+      setReceipt(number)
+      requestAnimationFrame(() => {
+        panel.current?.scrollIntoView({ block: 'start' })
+        panel.current?.querySelector('.receipt h3')?.focus({ preventScroll: true })
+      })
+    } catch (err) {
+      if (err.fields) {
+        setErrors(
+          Object.fromEntries(
+            Object.entries(err.fields).map(([key, messages]) => [key, messages[0]]),
+          ),
+        )
+        show(false)
+      } else {
+        setFailure(err.message)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // A fresh choice from Services or Corporate keeps the addresses editable.
+  useEffect(() => {
+    if (service) setReceipt('')
+    setReviewing(false)
+  }, [service])
+
+  function show(review) {
+    setReviewing(review)
     requestAnimationFrame(() => {
-      section.current.scrollIntoView()
-      section.current.querySelector(next ? '.review .btn' : 'input').focus({ preventScroll: true })
+      const card = panel.current
+      if (!card) return
+      card.scrollIntoView({ block: 'start' })
+      card
+        .querySelector(review ? '.review-heading button' : 'input')
+        ?.focus({ preventScroll: true })
     })
   }
   function review(event) {
     event.preventDefault()
-    const form = event.currentTarget
-    const data = Object.fromEntries(new FormData(form))
-    const problems = validateRequest(data)
-    setErrors(problems)
-    const first = Object.keys(problems)[0]
-    if (first) return form.elements.namedItem(first).focus()
-    show({ ...prepareRequest(data), type: data.type })
+    setFailure('')
+    setErrors(issues)
+    const first = requiredFields.find((name) => issues[name])
+    if (first) return event.currentTarget.elements.namedItem(first).focus()
+    show(true)
   }
   function field(name) {
+    const invalid = Boolean(errors[name]) && !(name === 'type' && service)
     return {
       name,
-      required: true,
-      'aria-invalid': Boolean(errors[name]),
-      'aria-describedby': errors[name] ? name + '-error' : undefined,
+      value: data[name],
+      required: requiredFields.includes(name),
+      'aria-invalid': invalid,
+      'aria-describedby': invalid ? name + '-error' : undefined,
+      onChange(event) {
+        const value = event.target.value
+        if (name === 'type') onSelect(value)
+        else setDetails((old) => ({ ...old, [name]: value }))
+        setErrors((old) => ({
+          ...old,
+          [name]: '',
+          ...(name === 'pickup' && details.destination.trim() ? { destination: '' } : {}),
+        }))
+      },
     }
   }
   function error(name) {
     return (
-      errors[name] && (
-        <small id={name + '-error'} role="alert">
+      errors[name] &&
+      !(name === 'type' && service) && (
+        <small role="alert" id={name + '-error'}>
           {errors[name]}
         </small>
       )
     )
   }
+  function swap() {
+    if (details.pickup === details.destination) return
+    setSwaps((count) => count + 1)
+    setDetails((old) => ({ ...old, pickup: old.destination, destination: old.pickup }))
+    setErrors((old) => ({ ...old, pickup: '', destination: '' }))
+  }
 
   return (
-    <section id="delivery" ref={section} className="section">
-      <div className="wrap split">
-        <div data-reveal>
-          <div className="eyebrow">Book a delivery</div>
-          <h2>Ready to send something?</h2>
+    <section id="delivery" className="section" aria-labelledby="booking-title">
+      <div className="wrap booking-layout">
+        <div data-reveal className="booking-intro">
+          <div className="eyebrow">Delivery request</div>
+          <h2 id="booking-title">Book a delivery</h2>
           <p>
-            Fill in your details, then review and send your request by{' '}
-            {contact.whatsapp ? 'WhatsApp or email' : 'email'}. We’ll confirm the cost and pickup
-            time with you.
+            Enter both locations and choose a service. We’ll confirm the price and pickup time with
+            you.
           </p>
+          <ParcelArt reviewing={reviewing} />
+          {!receipt && <RouteSummary data={data} swapped={swaps} />}
         </div>
-        <div className="booking" data-reveal>
-          <ol className="booking-stages" aria-label="Request steps">
-            <li aria-current={!reviewing ? 'step' : undefined}>Delivery details</li>
-            <li aria-current={reviewing ? 'step' : undefined}>Review</li>
-          </ol>
-          <form
-            noValidate
-            hidden={Boolean(reviewing)}
-            onSubmit={review}
-            onChange={(event) => {
-              setDraft(null)
-              setErrors({ ...errors, [event.target.name]: '' })
-            }}
-          >
-            {fields.map(([name, label, placeholder, auto]) => (
-              <label key={name}>
-                {label}
-                <input
-                  {...field(name)}
-                  maxLength={100}
-                  type={name === 'phone' ? 'tel' : 'text'}
-                  autoComplete={auto}
-                  placeholder={placeholder}
+        <div className="booking" data-reveal ref={panel}>
+          {receipt ? (
+            <Receipt
+              number={receipt}
+              onTrack={onTrack}
+              onReset={() => {
+                setReceipt('')
+                show(false)
+              }}
+            />
+          ) : (
+            <>
+              <ol
+                style={{ '--completion': (reviewing ? 1 : completion * 0.9) * 100 + '%' }}
+                className="booking-stages"
+                aria-label="Booking progress"
+              >
+                <li aria-current={!reviewing ? 'step' : undefined}>
+                  <span>{reviewing ? <Check size={18} aria-label="Completed" /> : 1}</span>Delivery
+                  details
+                </li>
+                <li aria-current={reviewing ? 'step' : undefined}>
+                  <span>2</span>Review
+                </li>
+              </ol>
+              {reviewing ? (
+                <Review
+                  data={data}
+                  busy={busy}
+                  failure={failure}
+                  onSubmit={submit}
+                  onEdit={() => show(false)}
                 />
-                {error(name)}
-              </label>
-            ))}
-            <label>
-              Delivery type
-              <span className="select">
-                <select
-                  {...field('type')}
-                  value={service}
-                  onChange={(event) => onSelect(event.target.value)}
-                >
-                  <option value="">Select a service</option>
-                  {services.map(({ name }) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </span>
-              {error('type')}
-            </label>
-            <label>
-              Package (optional)
-              <input name="package" maxLength={80} placeholder="Documents, clothes, food" />
-            </label>
-            <label className="full">
-              Notes (optional)
-              <textarea
-                name="notes"
-                maxLength={250}
-                rows={3}
-                placeholder="Timing, directions or special instructions"
-              />
-            </label>
-            <button type="submit" className="btn full">
-              Review request
-            </button>
-          </form>
-          {reviewing && <Review draft={draft} onEdit={() => show(null)} />}
+              ) : (
+                <form noValidate onSubmit={review}>
+                  <div className="address-pair">
+                    <label>
+                      Pickup location
+                      <span className="address-input">
+                        <CircleDot aria-hidden="true" />
+                        <input
+                          {...field('pickup')}
+                          maxLength={100}
+                          placeholder="Address or landmark"
+                        />
+                      </span>
+                      {error('pickup')}
+                    </label>
+                    <button
+                      type="button"
+                      className="swap"
+                      title="Swap pickup and drop-off"
+                      aria-label="Swap pickup and drop-off"
+                      onClick={swap}
+                    >
+                      <Repeat2
+                        style={{ '--spin': swaps * 180 + 'deg' }}
+                        aria-hidden="true"
+                        size={19}
+                      />
+                    </button>
+                    <label>
+                      Drop-off location
+                      <span className="address-input">
+                        <MapPin aria-hidden="true" />
+                        <input
+                          {...field('destination')}
+                          maxLength={100}
+                          placeholder="Destination"
+                        />
+                      </span>
+                      {error('destination')}
+                    </label>
+                  </div>
+                  <label>
+                    Delivery type
+                    <span className="select">
+                      <select {...field('type')}>
+                        <option value="">Select a service</option>
+                        {services.map(({ name }) => (
+                          <option key={name}>{name}</option>
+                        ))}
+                      </select>
+                      <ChevronDown aria-hidden="true" />
+                    </span>
+                    {error('type')}
+                  </label>
+                  <label>
+                    Package <span className="optional">(optional)</span>
+                    <input
+                      {...field('package')}
+                      maxLength={80}
+                      placeholder="Documents, clothes, food"
+                    />
+                  </label>
+                  <label>
+                    Full name
+                    <input
+                      {...field('name')}
+                      maxLength={100}
+                      autoComplete="name"
+                      placeholder="Your full name"
+                    />
+                    {error('name')}
+                  </label>
+                  <label>
+                    Phone number
+                    <input
+                      {...field('phone')}
+                      maxLength={100}
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="059 123 4567"
+                    />
+                    {error('phone')}
+                  </label>
+                  <label className="full">
+                    Notes <span className="optional">(optional)</span>
+                    <span className="note-count" aria-hidden="true">
+                      {details.notes.length} / 250
+                    </span>
+                    <textarea
+                      {...field('notes')}
+                      rows={2}
+                      maxLength={250}
+                      placeholder="Timing, directions or special instructions"
+                    />
+                  </label>
+                  <button type="submit" className="btn full">
+                    <ClipboardCheck aria-hidden="true" />
+                    Review request
+                  </button>
+                </form>
+              )}
+            </>
+          )}
         </div>
       </div>
     </section>

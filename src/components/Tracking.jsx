@@ -1,29 +1,147 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Check, Search, MapPinned, CircleHelp, ScanLine, X } from 'lucide-react'
 import Route from './Route.jsx'
-import { Check, Search } from 'lucide-react'
-import { demoNumber, trackParcel, contact } from '../delivery.js'
+import { post } from '../api.js'
 
-export default function Tracking() {
+function Shipment({ result, message, busy }) {
+  if (!result) {
+    const Icon = message ? CircleHelp : MapPinned
+    return (
+      <div className="route-message">
+        <span className="icon">
+          <Icon aria-hidden="true" />
+        </span>
+        <div>
+          <h3>
+            {busy
+              ? 'Checking your delivery…'
+              : message
+                ? 'Unable to track delivery'
+                : 'Delivery progress'}
+          </h3>
+          <p>
+            {message ||
+              (busy
+                ? 'Please wait a moment.'
+                : 'Your latest status and update time will appear here.')}
+          </p>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <>
+      <div className="shipment-summary">
+        <h3>{result.status}</h3>
+        <span>{result.number}</span>
+      </div>
+      <p className="shipment-time">
+        Updated{' '}
+        <time dateTime={result.updatedAt}>
+          {new Date(result.updatedAt).toLocaleString('en-GB', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone: 'Africa/Accra',
+          })}
+        </time>{' '}
+        GMT
+      </p>
+      {result.cancelled ? (
+        <p>
+          This request has been cancelled. <a href="#contact">Contact PhoenixRide</a> for help.
+        </p>
+      ) : (
+        <ol className="shipment-stages">
+          {result.steps.map((step, index) => (
+            <li
+              key={step}
+              aria-current={index === result.currentStep ? 'step' : undefined}
+              style={{ '--order': index }}
+            >
+              <span>
+                {index < result.currentStep && (
+                  <Check size={14} strokeWidth={3} aria-hidden="true" />
+                )}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+      )}
+      {message && <p>{message}</p>}
+    </>
+  )
+}
+
+export default function Tracking({ reduced, selection }) {
+  const search = useRef(null)
   const [number, setNumber] = useState('')
-  const [result, setResult] = useState(undefined)
+  const [query, setQuery] = useState(null)
+  const [result, setResult] = useState(null)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  const [attempt, setAttempt] = useState(0)
-
-  function lookup(value) {
-    setAttempt((count) => count + 1)
-    setNumber(value.trim().toUpperCase())
-    setResult(trackParcel(value))
+  function edit(value) {
+    setNumber(value)
+    setMessage('')
+    setQuery(null)
+    setResult(null)
+    setBusy(false)
   }
 
+  function lookup(value) {
+    const code = value.trim().toUpperCase()
+    edit(code)
+    if (!code) return
+    setBusy(true)
+    setQuery({ number: code })
+  }
+
+  // Clicking Track on the receipt takes the customer straight to their own status.
+  useEffect(() => {
+    if (selection) lookup(selection.number)
+  }, [selection])
+
+  useEffect(() => {
+    if (!query) return
+    const controller = new AbortController()
+    let timer
+    async function refresh(first = false) {
+      if (!first && document.hidden) {
+        timer = setTimeout(refresh, 30000)
+        return
+      }
+      try {
+        const order = await post('track', query, controller.signal)
+        if (controller.signal.aborted) return
+        setMessage('')
+        setResult(order)
+        if (order.final) return
+      } catch (err) {
+        if (controller.signal.aborted) return
+        setMessage(first ? err.message : 'Could not refresh. Showing the last known status.')
+        if (first) return
+      } finally {
+        if (!controller.signal.aborted) setBusy(false)
+      }
+      timer = setTimeout(refresh, 30000)
+    }
+    refresh(true)
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [query])
+
   return (
-    <section id="tracking" className="section">
-      <div className="wrap split">
+    <section id="tracking" className="section" aria-labelledby="tracking-title">
+      <div className="wrap tracking-layout">
         <div data-reveal>
-          <div className="eyebrow">Tracking demo</div>
-          <h2>Track your delivery</h2>
+          <div className="eyebrow">Delivery updates</div>
+          <h2 id="tracking-title">Track your delivery</h2>
           <p>
-            Try the sample shipment below. For an update on an actual order,{' '}
-            <a href={'mailto:' + contact.email}>contact PhoenixRide</a>.
+            Enter the tracking number from your booking receipt. We’ll show the latest update from
+            our team.
           </p>
           <form
             onSubmit={(event) => {
@@ -32,57 +150,59 @@ export default function Tracking() {
             }}
           >
             <label htmlFor="tracking-number">Tracking number</label>
-            <div className="search">
+            <div className="track-search">
+              <ScanLine aria-hidden="true" />
               <input
+                ref={search}
                 id="tracking-number"
                 value={number}
                 required
-                placeholder={demoNumber}
+                pattern=".*\S.*"
+                placeholder="Enter your PR number"
                 maxLength={50}
-                onChange={(event) => {
-                  setNumber(event.target.value)
-                  setResult(undefined)
-                }}
+                spellCheck={false}
+                autoCapitalize="characters"
+                onChange={(event) => edit(event.target.value)}
               />
-              <button type="submit" className="btn">
-                <Search />
+              {number && (
+                <button
+                  type="button"
+                  className="clear-number"
+                  onClick={() => {
+                    edit('')
+                    search.current.focus()
+                  }}
+                  aria-label="Clear tracking number"
+                >
+                  <X size={17} />
+                </button>
+              )}
+              <button type="submit" className="btn" disabled={busy}>
+                <Search aria-hidden="true" />
                 Track
               </button>
             </div>
           </form>
-          <button className="demo" onClick={() => lookup(demoNumber)}>
-            Try {demoNumber}
-          </button>
+          <p className="tracking-help">
+            {result && !result.final ? (
+              'Updates every 30 seconds.'
+            ) : (
+              <>
+                Lost your number? <a href="#contact">Contact PhoenixRide</a>.
+              </>
+            )}
+          </p>
         </div>
-        <div className="status" data-reveal aria-live="polite">
-          <Route key={attempt} active={Boolean(result)} />
-          {result ? (
-            <>
-              <strong>{result.route}</strong>
-              <small>Sample shipment · {result.number}</small>
-              <ol key={attempt}>
-                {result.steps.map((step, i) => (
-                  <li
-                    key={step}
-                    style={{ '--order': i }}
-                    aria-current={i === result.currentStep ? 'step' : undefined}
-                  >
-                    <span>{i < result.currentStep && <Check size={15} />}</span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : (
-            <>
-              <h3>{result === null ? 'No matching sample' : 'Delivery status'}</h3>
-              <p>
-                {result === null
-                  ? 'Only ' + demoNumber + ' works in this demo.'
-                  : 'Use the sample number to see the journey from Accra to East Legon.'}
-              </p>
-            </>
-          )}
+        <div className="route-panel" data-reveal>
+          <div className="route-illustration">
+            <Route step={result?.currentStep} reduced={reduced} />
+            <span className="route-label">Progress illustration · No GPS</span>
+          </div>
+          <div className="route-status" aria-live="polite" aria-atomic="true" aria-busy={busy}>
+            <div key={result?.status}>
+              <Shipment result={result} message={message} busy={busy} />
+            </div>
+          </div>
         </div>
       </div>
     </section>

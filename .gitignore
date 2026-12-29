@@ -4,3 +4,9 @@ dist/
 *.local
 *.log
 .DS_Store
+
+# Local Django files
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3*

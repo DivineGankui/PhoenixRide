@@ -12,6 +12,7 @@ import Booking from './components/Booking.jsx'
 export default function App() {
   const [service, setService] = useState('')
 
+  const [tracking, setTracking] = useState(null)
   const motion = useMotion()
   usePreloader(motion.reduced)
   useReveals(motion.reduced)
@@ -32,9 +33,9 @@ export default function App() {
         <Hero reduced={motion.reduced} />
         <Services onSelect={setService} />
         <HowItWorks />
-        <Tracking />
+        <Tracking reduced={motion.reduced} selection={tracking} />
         <Corporate onSelect={setService} />
-        <Booking service={service} onSelect={setService} />
+        <Booking service={service} onSelect={setService} onTrack={setTracking} />
         <Contact />
       </main>
       <Footer motion={motion} onSelect={setService} />

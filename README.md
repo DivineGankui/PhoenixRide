@@ -1,50 +1,57 @@
 # PhoenixRide
 
-React and Vite migration of Divine Kojo Gankui’s delivery website for Accra, Ghana.
-The original logo and six services are retained. The courier, packing and handover scenes are AI-generated brand illustrations.
+A React and Vite delivery website for Accra, Ghana, with Django, SQLite and Django admin.
 
-## Run on Windows
+## Run locally on Windows
 
-Install Node.js 22.12 or newer (Node 24 is suitable). Extract the ZIP and open the folder containing package.json in VS Code. In its terminal run
+From the project folder containing package.json, use PowerShell with Node.js 22.14+ and Python 3.10+.
 
 ```powershell
-npm ci
-npm run dev
+py run_local.py
 ```
 
-Open the local address printed by Vite. Stop the server with Ctrl+C. Run the dev command again to resume editing. Vite serves the app directly without XAMPP.
+The launcher creates an isolated Python environment, installs Django, installs the locked npm dependencies if Vite is missing, builds React and applies database migrations. Create your administrator account at the first prompt. Password characters stay hidden. Use the same start command on later visits. Stop with Ctrl+C.
 
-## Checks and deployment
+- [Customer website](http://127.0.0.1:8000/)
+- [Book a delivery](http://127.0.0.1:8000/#delivery)
+- [Track a delivery](http://127.0.0.1:8000/#tracking)
+- [Dispatch administration](http://127.0.0.1:8000/admin/deliveries/delivery/)
 
-- Run `npm test` for the tracking, validation and draft tests.
-- Run `npm run build` to generate the static site in `dist/`.
-- Run `npm run preview` to serve that build locally. Use a web server for the production files.
-- Upload the contents of `dist/` if you host the frontend on a static web host.
+Use the Django address for the built website. Apache alone cannot run the Python API. While editing React, leave Django running and use `npm run dev` in another terminal. Vite forwards /api requests to Django. Restart the launcher to rebuild the version served on port 8000.
 
-## Where to edit
+## Booking and dispatch
 
-- `src/main.jsx` mounts the app and loads styles.
-- `src/App.jsx` arranges sections and shares the selected service with the form.
-- `src/content.js` lists services and menu links.
-- `src/components/Home.jsx` contains the homepage, highlights, service cards and process.
-- `src/components/Navigation.jsx` handles the responsive menu and footer.
-- `src/components/Booking.jsx` validates details, prepares a review screen and retains inputs during edits.
-- `src/components/Tracking.jsx` renders the demo timeline.
-- `src/delivery.js` contains contact settings, validation, draft creation and demo lookup.
-- `src/styles/` separates common, homepage and form styles. The original logo and three compressed slideshow photos are in `public/images/`.
+1. Enter the pickup, destination, service, name and phone. Review before submitting. The server validates the details, saves the request and returns a random tracking number. Keep the receipt number. No email or SMS is sent.
+2. Sign into the admin page, open Deliveries, search by tracking number, customer, phone or location, and open the request. Contact the customer about the price and pickup time.
+3. Save each change as it happens. The sequence is Request received, Confirmed, Picked up, Out for delivery and Delivered. Cancellation is possible before delivery. Both cancellation and delivery are final. The history records the staff account and time.
+4. Enter the number in Track Delivery or use the receipt link. The visible tracker refreshes every 30 seconds until a final stage. The illustration represents status and does not use GPS. The public lookup omits addresses, names, phone numbers, parcel contents and notes. The contact form remains an email composer.
 
-## Before accepting orders
+Use a separate staff account for each dispatcher. Grant staff status and the view and change permissions for Delivery. Reserve superuser access for the owner. To reset an administrator password locally, run the following from the project folder, replacing USERNAME.
 
-The form prepares a draft. A customer must send it through their email app or copy it into a message. PhoenixRide must confirm the booking manually. The frontend has no database, automated dispatch or live location access.
+```powershell
+& "$HOME\.phoenixride\venv\Scripts\python.exe" backend\manage.py changepassword USERNAME
+```
 
-Confirm the email address in `src/delivery.js`. Calls and WhatsApp are hidden while the business number is unverified. To enable both, set `businessPhone` to the verified number in international format, with +233 and the nine subscriber digits for a Ghanaian number. Check the service coverage and support hours before public launch.
+## Storage and deployment
 
-Tracking uses the sample number `PR-2026-00001`. For live operations, connect the booking and lookup functions to an authenticated order management backend and replace the demo copy and sample data.
+Local database and key files live in `$HOME\.phoenixride` outside the project and XAMPP. Keep the directory private. Stop the server and back up db.sqlite3 and django.key before moving machines. Setting PHOENIX_DATA_DIR to a different absolute private folder selects a separate database and environment.
 
-## Motion and interaction
+This configuration is for local development. Keep the development server on loopback. Public deployment needs a Python host, production settings with DEBUG disabled, appropriate hosts, secure cookies and HTTPS, static asset serving, shared rate limits, persistent storage, backups and a data retention policy. A static upload of dist alone cannot serve bookings.
 
-- The homepage cycles through three photos every seven seconds. The headline and actions stay in place. Choosing a photo pauses playback. Use Play to resume.
-- The footer’s Reduce motion switch saves the setting in the browser when storage is available. The device's reduced-motion preference always takes priority. Visitors can still choose a photo manually.
-- Visit the tracking section and choose the sample shipment to replay the route. The route is an illustration. It does not use real tracking data.
-- The slideshow lives in `src/components/Slideshow.jsx`, and the demo route is in `src/components/Route.jsx`. Edit `src/styles/motion.css` for timing, transitions and effects. `src/useMotion.js` manages preferences and one-time scroll entrances.
-- Built with React, native CSS animations and IntersectionObserver. No extra animation package is required.
+## Development checks
+
+```powershell
+npm test
+npm run build
+Push-Location backend
+& "$HOME\.phoenixride\venv\Scripts\python.exe" manage.py test
+Pop-Location
+```
+
+- backend/deliveries contains the schema, migration, booking form, JSON endpoints and admin.
+- src/api.js sends same-origin JSON requests with Django CSRF protection.
+- src/components/Booking.jsx and Tracking.jsx handle the customer workflow.
+- Keep the six service names in src/content.js and backend/deliveries/models.py aligned.
+- Edit the business email and optional phone in src/delivery.js. Verify service coverage and support hours before launch.
+
+The original logo and six services are retained. The courier, packing and handover photos are AI-generated brand illustrations.

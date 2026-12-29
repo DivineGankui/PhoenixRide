@@ -62,8 +62,8 @@
   }
 }
 .split > .entered,
-.booking form,
-.booking .review,
+.tracking-layout > .entered,
+.booking.entered,
 .services article.entered {
   animation-name: fade-in;
 }
@@ -224,10 +224,6 @@ header {
 .steps li.entered:nth-child(2)::before {
   animation-delay: 0.72s;
 }
-.status li svg path {
-  stroke-dasharray: 32;
-  animation: check 0.55s ease-out calc(0.18s + var(--wait, 0ms)) backwards;
-}
 @media (max-width: 760px) {
   .steps li:not(:last-child)::before {
     left: 25px;
@@ -250,109 +246,7 @@ header {
   }
 }
 
-/* 14. Tracking illustration and status feedback */
-.route-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 112px;
-  margin-bottom: 20px;
-}
-.route-base,
-.route-fill {
-  fill: none;
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.route-base {
-  stroke: #a4b8cb;
-  stroke-dasharray: 2 9;
-}
-.route-fill {
-  stroke: #ff762e;
-  stroke-dasharray: 62 100;
-  opacity: 0;
-}
-.travelling .route-fill {
-  opacity: 1;
-  animation: journey 1.05s var(--ease-out);
-}
-@keyframes journey {
-  from {
-    stroke-dashoffset: 62;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.beacon,
-.checkpoint {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.beacon {
-  animation: ping 1.25s 0.95s 2;
-}
-.checkpoint {
-  animation: pop 0.36s var(--spring) 0.85s backwards;
-}
-.status h3,
-.status strong {
-  animation: arrive 0.4s var(--ease-out);
-}
-.status li {
-  animation: arrive 0.48s var(--ease-out) calc(var(--order) * 95ms) backwards;
-}
-.status li + li::before {
-  transform-origin: top;
-  animation: connect 0.35s ease-out calc(var(--order) * 120ms) backwards;
-}
-.status [aria-current] span {
-  animation: pop 0.48s var(--spring) 0.38s backwards;
-}
-.demo:hover {
-  color: white;
-}
-.search input {
-  flex: 1;
-}
-.search .btn {
-  flex: none;
-}
-
-/* 15. Booking steps, validation, review and edit */
-.booking-stages {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 24px;
-  font-size: 0.92rem;
-  font-weight: 670;
-  color: var(--muted);
-}
-.booking-stages li:first-child {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex: 1;
-}
-.booking-stages li:first-child::after {
-  content: '';
-  height: 3px;
-  flex: 1;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--action) 50%, var(--border) 50%) right / 200% 100%;
-  transition: background-position 0.55s var(--ease-out);
-}
-.booking-stages li:first-child:not([aria-current])::after {
-  background-position: left;
-}
-.booking-stages li[aria-current] {
-  color: var(--rust);
-}
-.booking :is(form, .review) {
-  animation: fade-in 0.34s ease-out;
-}
+/* 15. Form controls and validation */
 .review [role='status']:not(:empty),
 .booking [role='alert'] {
   animation: arrive 0.36s var(--ease-out);
@@ -376,15 +270,6 @@ select {
 .select:focus-within svg {
   color: var(--action);
 }
-.review button {
-  transition:
-    color 0.23s,
-    translate 0.23s;
-}
-.review button:hover {
-  translate: 0 -2px;
-}
-
 /* 16. Footer and user preferences */
 :root.reduce-motion {
   scroll-behavior: auto;
