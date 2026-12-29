@@ -165,7 +165,7 @@ def workspace(request):
     if section == 'riders':
         if not fleet:
             return error('You cannot view riders.', 403)
-        return JsonResponse({**result, **riders.roster()})
+        return JsonResponse({**result, **riders.roster(result['user']['manageAccess'])})
     if fleet and section == 'deliveries':
         orders = riders.filter_rider(orders, data.get('rider', ''))
         if data.get('open') == 'true':

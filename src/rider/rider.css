@@ -1,0 +1,466 @@
+/* Rider navigation */
+.portal-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.portal-bar header,
+main {
+  max-width: 1200px;
+  margin: auto;
+}
+.portal-bar header {
+  border: 0;
+  gap: 20px;
+}
+.job-nav,
+.job-nav button,
+.account a,
+.ride-counts > div,
+.welcome p,
+.job-toolbar,
+.job-head,
+.job-buttons,
+.receipts article,
+.ride-steps li {
+  display: flex;
+  align-items: center;
+}
+.job-nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 8px;
+  border-radius: 13px;
+  background: var(--faint);
+  padding: 4px;
+}
+.job-nav button {
+  gap: 8px;
+  font-size: 13px;
+  color: var(--dim);
+  font-weight: 600;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 10px;
+}
+.job-nav svg {
+  width: 17px;
+  height: 17px;
+}
+.job-nav button:hover {
+  color: var(--red);
+}
+.job-nav button[aria-pressed='true'] {
+  background: white;
+  color: var(--red);
+  box-shadow: 0 2px 7px #19254115;
+}
+.portal-bar header > .icon-btn {
+  margin-left: auto;
+}
+.account a {
+  gap: 9px;
+}
+main {
+  padding-block: 26px 46px;
+}
+/* Summary and animated header */
+.overview {
+  overflow: hidden;
+  border-radius: 19px;
+}
+.greeting {
+  border-radius: 0;
+  animation: none;
+}
+.welcome {
+  padding: 27px 3%;
+}
+.welcome .duty {
+  font-size: 12px;
+  color: #fff;
+  background: #ffffff16;
+  border: 1px solid #ffffff15;
+  border-radius: 25px;
+  width: fit-content;
+  padding: 4px 12px;
+}
+.duty i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #bdcbe3;
+}
+.duty.on i {
+  background: #44e4a1;
+  box-shadow: 0 0 0 3px #44e4a125;
+}
+.welcome h1 {
+  display: block;
+  margin: 10px 0 6px;
+  font-size: clamp(25px, 2.2vw, 33px);
+}
+.welcome p {
+  gap: 8px;
+}
+.welcome p svg {
+  color: #ff915c;
+}
+@media (min-width: 701px) {
+  .sky img {
+    right: 24%;
+    width: min(27%, 148px);
+  }
+}
+.ride-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 24px 0;
+}
+.ride-counts > div {
+  padding-inline: clamp(14px, 2.7vw, 42px);
+  gap: 13px;
+}
+.ride-counts > div + div {
+  border-left: 1px solid var(--line);
+}
+.ride-counts small {
+  font-size: 13px;
+  font-weight: 530;
+}
+.ride-counts b {
+  font:
+    800 26px/1.2 Manrope,
+    sans-serif;
+  display: block;
+  animation: enter 0.52s var(--ease);
+}
+.ride-counts .metric-icon {
+  height: 42px;
+  width: 42px;
+  border-radius: 13px;
+}
+/* Delivery cards */
+.job-toolbar {
+  gap: 12px;
+  margin-top: 5px;
+}
+.job-toolbar h2 {
+  font-size: 21px;
+}
+.job-toolbar h2 span {
+  display: inline-block;
+  font:
+    650 13px Inter,
+    sans-serif;
+  vertical-align: middle;
+  margin-left: 4px;
+  padding: 4px 8px;
+  background: #e4ebf4;
+  color: var(--dim);
+  border-radius: 8px;
+}
+.job-toolbar .search {
+  background: white;
+  width: min(33vw, 280px);
+}
+.job-toolbar .select select {
+  border-color: var(--line);
+}
+.jobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+.job {
+  padding: 21px 23px;
+  display: flex;
+  flex-direction: column;
+  animation: enter 0.48s var(--ease) var(--delay) backwards;
+  transition:
+    transform 0.27s var(--ease),
+    box-shadow 0.27s;
+}
+.job:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px #152d530c;
+}
+.job-head {
+  justify-content: space-between;
+  gap: 8px;
+}
+.job-head strong {
+  font:
+    800 17px Manrope,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.job-head .badge {
+  flex: none;
+}
+.waybill {
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+}
+.stops {
+  gap: 13px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.stops span {
+  font-weight: 570;
+}
+.stops small {
+  font-weight: 470;
+}
+.job-buttons {
+  padding-top: 17px;
+  gap: 10px;
+  justify-content: space-between;
+}
+.job-buttons button {
+  height: 42px;
+}
+.job-buttons .primary svg {
+  width: 16px;
+  transition: transform 0.22s;
+}
+.job-buttons .primary:hover svg {
+  transform: translateX(2px);
+}
+.job-detail h3 {
+  margin: 13px 0 2px;
+}
+.job-detail .stops {
+  border: 0;
+}
+.job-detail .stops .icon-btn {
+  margin-left: auto;
+  background: #edf3fd;
+  color: #235992;
+}
+.ride-steps {
+  list-style: none;
+  padding: 18px 0 0 6px;
+  color: #637189;
+}
+.ride-steps li {
+  gap: 15px;
+  font-size: 13px;
+  position: relative;
+  padding: 7px 0;
+}
+.ride-steps i {
+  width: 10px;
+  height: 10px;
+  background: #dce3ee;
+  box-shadow: 0 0 0 4px #f5f7fa;
+  border-radius: 50%;
+  z-index: 1;
+}
+.ride-steps li:not(:last-child):after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  height: 100%;
+  border-left: 2px solid #e5ebf0;
+}
+.ride-steps .passed {
+  font-weight: 600;
+  color: var(--ink);
+}
+.ride-steps .passed i {
+  background: #08a779;
+  box-shadow: 0 0 0 4px #d7f7ee;
+}
+.drawer-bottom > .primary {
+  width: 100%;
+}
+.receipts p {
+  color: var(--dim);
+  font-size: 13px;
+  padding: 17px 22px;
+}
+.receipts article {
+  border-top: 1px solid var(--line);
+  padding: 17px 22px;
+  gap: 18px;
+}
+.receipts article > span:nth-child(2) {
+  color: var(--dim);
+  font-size: 13px;
+  margin-left: auto;
+}
+@media (max-width: 950px) {
+  .ride-counts > div {
+    padding-inline: 15px;
+    gap: 10px;
+  }
+  .ride-counts small {
+    font-size: 12px;
+  }
+  .ride-counts .metric-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .job {
+    padding: 18px;
+  }
+  .job-head strong {
+    font-size: 15px;
+  }
+}
+@media (max-width: 800px) {
+  .job-nav {
+    position: static;
+    transform: none;
+    margin-left: auto;
+  }
+  .portal-bar header > .icon-btn {
+    margin-left: 0;
+  }
+  .portal-bar header {
+    gap: 10px;
+  }
+  .job-nav button {
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+  .jobs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .ride-counts {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 0;
+    padding: 18px 0;
+  }
+  .ride-counts > div:nth-child(3) {
+    border: none;
+  }
+  .ride-counts b {
+    font-size: 22px;
+  }
+}
+@media (max-width: 700px) {
+  .portal-bar header {
+    gap: 6px;
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 10px;
+  }
+  .portal-bar header > .icon-btn {
+    margin-left: auto;
+  }
+  .job-nav {
+    order: 5;
+    width: 100%;
+  }
+  .job-nav button {
+    flex: 1;
+    padding: 9px 4px;
+  }
+  .portal-bar .account {
+    z-index: 5;
+  }
+  main {
+    padding-top: 14px;
+  }
+  .welcome {
+    width: 100%;
+    padding: 18px 16px 24px;
+  }
+  .welcome h1 {
+    font-size: 22px;
+    max-width: 71%;
+  }
+  .welcome p {
+    max-width: 62%;
+    font-size: 12px;
+  }
+  .sky {
+    height: 64%;
+    width: 45%;
+  }
+  .sky img {
+    max-width: 95px;
+  }
+  .job-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 7px;
+  }
+  .job-toolbar h2 {
+    grid-column: 1/-1;
+    font-size: 19px;
+  }
+  .job-toolbar .search {
+    width: 100%;
+  }
+  .job-toolbar .select {
+    max-width: 145px;
+  }
+  .receipts article {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .receipts article > div {
+    grid-column: 1/-1;
+  }
+  .receipts article > span:nth-child(2) {
+    margin-left: 0;
+  }
+  .receipts p,
+  .receipts article {
+    padding: 14px;
+  }
+  .job-buttons .primary {
+    flex: 1;
+    max-width: 215px;
+  }
+  .job-buttons .outline {
+    min-width: 27%;
+  }
+  .ride-counts > div {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .ride-counts small {
+    font-size: 11px;
+  }
+  .job-detail .stops .icon-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (max-width: 390px) {
+  .job {
+    padding: 15px;
+  }
+  .job-head {
+    align-items: flex-start;
+  }
+  .job-head strong {
+    font-size: 14px;
+  }
+  .job-buttons button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .ride-counts .metric-icon {
+    width: 29px;
+    height: 29px;
+  }
+  .ride-counts small {
+    font-size: 10.5px;
+  }
+  .welcome h1 {
+    max-width: 70%;
+    font-size: 20px;
+  }
+}

@@ -100,3 +100,13 @@ class AssignmentEvent(models.Model):
 
     class Meta:
         ordering = ['-recorded_at', '-pk']
+
+
+class RiderAccount(models.Model):
+    rider = models.OneToOneField(Rider, on_delete=models.CASCADE, related_name='account')
+    user = models.OneToOneField('auth.User', on_delete=models.CASCADE, related_name='rider_account')
+    must_change = models.BooleanField(default=True)
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        permissions = [('manage_rider_access', 'Can manage rider login access')]

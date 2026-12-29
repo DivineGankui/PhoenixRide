@@ -595,3 +595,43 @@ fieldset input[aria-invalid='true'] {
     padding: 18px;
   }
 }
+/* Rider account management */
+.login-access {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: #46556c;
+}
+.login-access svg {
+  color: #8190a5;
+}
+.login-access span {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--red);
+  font-weight: 600;
+}
+.login-access .enabled {
+  color: #09735e;
+}
+.login-access:hover {
+  color: var(--red);
+}
+.access-disable {
+  margin-top: 24px;
+}
+.secret {
+  display: block;
+  position: relative;
+}
+.secret input {
+  padding-right: 48px;
+}
+.secret button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}

@@ -1,3 +1,4 @@
+import { AccessButton, AccessDialog } from './RiderAccess.jsx'
 import { useState } from 'react'
 import {
   Motorbike,
@@ -207,7 +208,7 @@ function RiderForm({ rider, data, close, saved }) {
   )
 }
 
-function RiderCard({ data, rider: r, index, edit, assign, view }) {
+function RiderCard({ data, rider: r, index, edit, assign, view, access }) {
   const Vehicle = vehicles[r.vehicle]
   const state = duty(r)
   return (
@@ -246,6 +247,7 @@ function RiderCard({ data, rider: r, index, edit, assign, view }) {
           {data.vehicles[r.vehicle]} {r.plate && <b>{r.plate}</b>}
         </span>
       </div>
+      {data.user.manageAccess && <AccessButton rider={r} open={access} />}
       <div className="workload">
         <button onClick={() => view({ open: 'true' })}>
           <b>{r.active}</b> Active <ArrowUpRight />
@@ -323,6 +325,7 @@ export function Riders({ data, search, navigate, refresh, clear }) {
               rider={r}
               data={data}
               index={i}
+              access={() => setPanel({ type: 'access', rider: r })}
               edit={() => setPanel({ type: 'form', rider: r })}
               assign={() => setPanel({ type: 'assignment', rider: r })}
               view={(filters) => navigate('deliveries', { rider: String(r.id), ...filters })}
@@ -356,6 +359,9 @@ export function Riders({ data, search, navigate, refresh, clear }) {
         <button className="outline more-riders" onClick={() => show(limit + 12)}>
           Show more riders
         </button>
+      )}
+      {panel?.type === 'access' && (
+        <AccessDialog rider={panel.rider} close={close} saved={finish} />
       )}
       {panel?.type === 'form' && (
         <RiderForm

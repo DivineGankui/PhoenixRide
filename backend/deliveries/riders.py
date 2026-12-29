@@ -15,6 +15,7 @@ def rider_permissions(user):
     view = edit or user.has_perm('deliveries.view_rider')
     return {
         'seeRiders': view,
+        'manageAccess': view and user.has_perm('deliveries.manage_rider_access'),
         'editRiders': edit,
         'addRiders': view and user.has_perm('deliveries.add_rider'),
         'assignRiders': view and user.has_perm('deliveries.change_delivery'),
@@ -29,13 +30,29 @@ def rider_data(rider):
     }
 
 
-def roster():
+def login_info(rider):
+    account = getattr(rider, 'account', None)
+    if not account:
+        return None
+    return {'username': account.user.username, 'enabled': account.user.is_active,
+            'temporary': account.must_change, 'revision': account.revision}
+
+
+def roster(manage=False):
     riders = Rider.objects.order_by('-pk').annotate(
         active=Count('deliveries', filter=Q(deliveries__status__in=OPEN)),
         completed=Count('deliveries', filter=Q(deliveries__status=Status.DELIVERED)),
     )
+    if manage:
+        riders = riders.select_related('account__user')
+    rows = []
+    for rider in riders:
+        row = dict(rider_data(rider), active=rider.active, completed=rider.completed)
+        if manage:
+            row['login'] = login_info(rider)
+        rows.append(row)
     return {
-        'riders': [{**rider_data(r), 'active': r.active, 'completed': r.completed} for r in riders],
+        'riders': rows,
         'vehicles': dict(Rider.Vehicle.choices),
         'unassigned': Delivery.objects.filter(status__in=OPEN, rider=None).count(),
     }

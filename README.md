@@ -42,11 +42,20 @@ Open the dashboard at the Django address after a build. Select any total or queu
 Use the existing Django launcher after updating. It applies migration 0002 automatically. Existing bookings start unassigned. Back up the local database with the server stopped before upgrading.
 
 1. In **Dashboard → Riders**, click **Add rider**. Enter a name, unique phone number and vehicle. Area and registration are optional. A local Ghanaian phone number is stored in +233 format.
-2. Use **Assign delivery** on an on-duty rider, select an open unassigned booking and confirm. Alternatively, open a booking from Deliveries and use **Assign rider**. Choose **Change** to reassign or remove a rider. Contact the rider directly about pickup. The profile does not create a login or send messages.
+2. Use **Assign delivery** on an on-duty rider, select an open unassigned booking and confirm. Alternatively, open a booking from Deliveries and use **Assign rider**. Choose **Change** to reassign or remove a rider. Contact the rider directly about pickup. Set up login access separately. No automatic message is sent.
 3. A rider can hold multiple jobs. Off-duty riders keep their current assignments and cannot receive new ones. Delivered and cancelled bookings retain their rider for history and no longer count as active. Assignment changes are recorded privately inside each booking. Update the delivery status separately when the parcel moves.
 4. Search by name, phone, service area, vehicle or registration. The counts on each card open the matching jobs. The **Unassigned** button shows open deliveries awaiting a rider.
 
 Superusers already have full access. For other staff, use Django admin to grant **View delivery** and **View rider**. Grant **Change delivery** to assign and update bookings. Grant **Add rider** and **Change rider** to manage profiles and duty status.
+
+## Rider login and dashboard
+
+With the server stopped, back up the database before updating. Running the launcher applies migration 0003, keeping all rider profiles and assignments. Logins are opt-in for each profile.
+
+1. With the owner account, open **Dashboard → Riders → Login access**. Pick a unique username and a temporary password. Share those details privately. For delegated account management, a staff account needs **View delivery**, **View rider** and **Can manage rider login access**.
+2. Open [Rider login](http://127.0.0.1:8000/rider/) through the website footer. Use a private window or separate browser profile to test while signed into dispatch. Both dashboards share the Django session within a browser profile. The first login requires a password change. Use the same login access panel to reset or disable credentials. Going off duty preserves access to assigned jobs.
+3. Riders can open assigned jobs, call customers and launch Google Maps for either address. Opening a map sends that address to Google. Riders confirm each step in order. Only dispatch can cancel or reassign work. Updates reach the same delivery record used for tracking. The dashboard refreshes every 30 seconds while visible and when returning to the tab. History keeps the last 30 closed jobs without customer contact details.
+4. The launcher listens only on this computer. A rider on a separate phone needs a deployed HTTPS site and its address. Keep the local development server private.
 
 ## Storage and deployment
 

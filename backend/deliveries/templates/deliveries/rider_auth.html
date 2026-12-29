@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-GH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{% if changing %}Change password{% else %}Rider sign in{% endif %} | PhoenixRide</title>
+  <link rel="icon" href="/images/phoenixride-logo.png">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;color:#152035;background:#fff;font:15px/1.5 'Segoe UI',Arial,sans-serif;display:grid;grid-template-columns:1fr 1.02fr;min-height:100dvh}
+    main{display:grid;place-items:center;padding:36px 8%}
+    section{width:min(100%,389px);animation:arrive .55s ease-out}
+    a{color:inherit;text-decoration:none}
+    .brand{display:flex;align-items:center;font-size:26px;letter-spacing:-1.4px;font-weight:800;width:fit-content;margin-bottom:48px}
+    .brand img{width:58px;height:42px;object-fit:cover;transform:scale(1.35);margin-right:7px}
+    .brand span,.eyebrow{color:#d84405}
+    .eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:750}
+    h1{font-size:clamp(30px,3vw,38px);margin:8px 0 7px;line-height:1.15;letter-spacing:-1.6px}
+    p{margin:0 0 24px;color:#58677c}
+    label{display:block;font-size:14px;font-weight:600;margin-top:17px}
+    input,button{font:inherit}
+    .input{position:relative;margin-top:7px}
+    input{font-size:16px;width:100%;border:1px solid #ccd4df;border-radius:11px;padding:12px 68px 12px 13px;transition:box-shadow .22s}
+    input:focus{outline:1px solid #ea5d20;box-shadow:0 0 0 5px #ff662318}
+    button{cursor:pointer;border:0;background:none;font-weight:650;color:#b93905;transition:.22s}
+    .toggle{position:absolute;right:4px;top:4px;bottom:4px;padding:0 11px;font-size:13px}
+    .submit{display:flex;align-items:center;justify-content:center;gap:12px;background:#d94306;color:#fff;width:100%;border-radius:11px;margin:26px 0 16px;min-height:50px}
+    .submit:hover{transform:translateY(-2px);background:#c63a06;box-shadow:0 8px 18px #b64a1724}
+    .submit span{font-size:21px}
+    .help{font-size:13px;text-align:center;color:#617087}
+    .back{display:block;font-size:14px;margin:auto;text-align:center;font-weight:600;color:#b63809}
+    .errorlist{font-size:14px;color:#aa2034;background:#fff0f2;border-radius:8px;padding:10px 14px;list-style:none}
+    aside{position:relative;overflow:hidden;margin:18px 18px 18px 0;border-radius:25px;background:#14243b;display:flex;align-items:end;isolation:isolate}
+    aside:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#071631e8,transparent 46%),url('/images/courier.webp') 52% center/cover;animation:zoom 1.4s ease-out}
+    aside div{padding:8%;color:white}
+    aside small{color:#ffab78;letter-spacing:2px;font-weight:700}
+    aside h2{font-size:clamp(27px,3vw,42px);line-height:1.1;letter-spacing:-1.5px;margin:12px 0}
+    @keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+    @keyframes zoom{from{transform:scale(1.05)}}
+    @media(max-width:760px){body{grid-template-columns:1fr}aside{display:none}main{padding:32px 7%}.brand{margin-bottom:36px}}
+    @media(prefers-reduced-motion:reduce){*,aside:before{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <a class="brand" href="/"><img alt="" src="/images/phoenixride-logo.png">Phoenix<span>Ride</span></a>
+      <div class="eyebrow">RIDER PORTAL</div>
+      {% if changing %}
+        <h1>{% if first %}Set your password{% else %}Change password{% endif %}</h1>
+        <p>{% if first %}Replace your temporary password to open your deliveries. {% endif %}Use at least 8 characters and avoid common passwords.</p>
+      {% else %}
+        <h1>Welcome back</h1>
+        <p>Sign in to see your assigned deliveries.</p>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          {{ field.label_tag }}
+          <div class="input">
+            {{ field }}
+            {% if field.field.widget.input_type == 'password' %}
+              <button type="button" class="toggle" aria-controls="{{ field.id_for_label }}" aria-pressed="false">Show</button>
+            {% endif %}
+          </div>
+          {{ field.errors }}
+        {% endfor %}
+        <button type="submit" class="submit">{% if changing %}Save password{% else %}Sign in{% endif %}<span aria-hidden="true">→</span></button>
+      </form>
+      {% if first %}
+      <form method="post" action="{% url 'rider-logout' %}">{% csrf_token %}<button class="back">Sign out</button></form>
+      {% elif changing %}
+        <a class="back" href="{% url 'rider-home' %}">Return to dashboard</a>
+      {% else %}
+        <p class="help">Need a login or password reset? Contact dispatch.</p>
+      {% endif %}
+    </section>
+  </main>
+  <aside><div><small>PHOENIXRIDE · ACCRA</small><h2>From pickup to drop-off.</h2></div></aside>
+  <script>
+    for(const button of document.querySelectorAll('.toggle')){
+      button.addEventListener('click',()=>{
+        const field=document.getElementById(button.getAttribute('aria-controls'))
+        const show=field.type==='password'
+        field.type=show?'text':'password'
+        button.textContent=show?'Hide':'Show'
+        button.setAttribute('aria-pressed',String(show))
+      })
+    }
+  </script>
+</body>
+</html>
