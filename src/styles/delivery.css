@@ -1,0 +1,225 @@
+/* 07. Form fields */
+label {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  font-weight: 620;
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 7px;
+  padding: 13px 14px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #c6cdd7;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  border-radius: 8px;
+}
+select {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+.select {
+  display: block;
+  position: relative;
+}
+.select svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 12px;
+  pointer-events: none;
+  width: 18px;
+}
+textarea {
+  resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #66707d;
+}
+[aria-invalid='true'] {
+  border-color: #b11124;
+}
+[role='alert'] {
+  display: block;
+  color: #b11124;
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+
+/* 08. Parcel lookup and timeline */
+#tracking {
+  background: var(--ink);
+  color: white;
+}
+#tracking .eyebrow {
+  color: #ff8653;
+}
+#tracking p {
+  color: #d0d9e6;
+}
+#tracking p a,
+.demo {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#tracking form {
+  margin: 26px 0 10px;
+}
+.search {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.search input {
+  margin: 0;
+}
+.demo {
+  color: #ffab85;
+  font-size: 0.94rem;
+}
+.status {
+  background: #1a2536;
+  border: 1px solid #324055;
+  padding: 36px;
+  border-radius: 16px;
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.status > svg {
+  color: var(--orange);
+  margin-bottom: 22px;
+}
+.status small {
+  color: #c3cdd9;
+  font-size: 0.88rem;
+}
+.status ol {
+  margin-top: 22px;
+}
+.status li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+}
+.status li + li {
+  margin-top: 16px;
+}
+.status li + li::before {
+  content: '';
+  height: 20px;
+  border-left: 1px solid #7689a0;
+  position: absolute;
+  left: 11px;
+  bottom: calc(50% + 11px);
+}
+.status li span {
+  background: white;
+  color: var(--ink);
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.status [aria-current] {
+  color: #ff9668;
+  font-weight: 720;
+}
+.status [aria-current] span {
+  background: var(--orange);
+  border: 5px solid #773b25;
+}
+.status [aria-current] ~ li {
+  color: #bcc9da;
+}
+.status [aria-current] ~ li span {
+  background: transparent;
+  border: 1px solid #7689a0;
+}
+
+/* 09. Booking and request review */
+#delivery .split {
+  grid-template-columns: 0.8fr 1.45fr;
+  gap: 6%;
+  align-items: start;
+}
+.booking {
+  background: white;
+  padding: clamp(24px, 3vw, 42px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  min-width: 0;
+}
+.booking form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.full {
+  grid-column: 1 / -1;
+}
+.review pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--cloud);
+  border-radius: 12px;
+  padding: 18px;
+  font: inherit;
+  margin: 18px 0;
+}
+.review p {
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+}
+.review button {
+  font-size: 0.92rem;
+  font-weight: 610;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.review button:hover {
+  color: var(--rust);
+}
+.review button svg {
+  width: 17px;
+}
+@media (max-width: 960px) {
+  #delivery .split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .search .btn {
+    padding-inline: 14px;
+  }
+  .status {
+    padding: 25px;
+  }
+}
+@media (max-width: 600px) {
+  .booking form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .booking {
+    padding: 20px;
+  }
+  .status {
+    min-height: 240px;
+  }
+  .search .btn svg {
+    display: none;
+  }
+}

@@ -1,0 +1,394 @@
+/* 04. Hero and courier photograph */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #080f19;
+  color: white;
+  min-height: clamp(540px, 43vw, 750px);
+  display: flex;
+  align-items: center;
+  padding: 74px 0 122px;
+}
+.hero-photo,
+.hero::before {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  z-index: -1;
+}
+.hero-photo {
+  left: 13%;
+  width: 95%;
+  object-fit: fill;
+  z-index: -2;
+}
+.hero::before {
+  content: '';
+  background:
+    linear-gradient(
+      90deg,
+      #080f19 0%,
+      #080f19 13%,
+      rgba(8, 15, 25, 0.91) 30%,
+      rgba(8, 15, 25, 0.72) 45%,
+      rgba(8, 15, 25, 0.08) 61%,
+      transparent 79%
+    ),
+    linear-gradient(0deg, #080f1955, transparent 40%);
+}
+.hero .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: white;
+  font-size: 0.83rem;
+  margin-bottom: 23px;
+  letter-spacing: 0.16em;
+}
+.flag {
+  background: linear-gradient(#e52d34 33.3%, #ffd232 33.3% 66.6%, #178451 66.6%);
+  display: grid;
+  place-items: center;
+  height: 16px;
+  width: 24px;
+  font-size: 7px;
+  line-height: 1;
+  color: #101010;
+  border-radius: 2px;
+  letter-spacing: 0;
+}
+h1 {
+  font-size: min(5.35vw, 4.8rem);
+  letter-spacing: -0.058em;
+  line-height: 1.08;
+}
+h1 span {
+  display: block;
+}
+h1 span:last-child {
+  color: var(--orange);
+}
+.hero p {
+  font-size: clamp(1.02rem, 1.32vw, 1.21rem);
+  max-width: min(39vw, 540px);
+  line-height: 1.62;
+  color: #e0e5eb;
+  margin-top: 22px;
+  text-wrap: pretty;
+}
+.hero .actions {
+  margin-top: 32px;
+}
+.outline {
+  border: 1px solid #ffffffae;
+  background: #11182750;
+}
+.outline:hover {
+  background: white;
+  color: var(--ink);
+}
+
+/* 05. Service highlights */
+.benefits {
+  position: relative;
+  margin-top: -54px;
+  background: white;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  box-shadow:
+    0 13px 38px #14233710,
+    0 2px 9px #14233707;
+  padding: 31px 0;
+  border-radius: 16px;
+  align-items: center;
+}
+.benefits li {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+}
+.benefits li + li {
+  border-left: 1px solid var(--border);
+}
+.benefits strong,
+.benefits small {
+  display: block;
+}
+.benefits strong {
+  font-size: 1.02rem;
+  font-weight: 720;
+  letter-spacing: -0.025em;
+}
+.benefits small {
+  color: var(--muted);
+  font-size: 0.87rem;
+  margin-top: 2px;
+}
+
+/* 06. Service catalogue and pickup process */
+.services,
+.steps {
+  margin-top: 44px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+.services article {
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  transition: border-color 0.2s;
+}
+.services article:hover {
+  border-color: #f78a5d;
+}
+.services h3,
+.steps h3 {
+  margin-top: 24px;
+}
+.services p {
+  margin-bottom: 22px;
+}
+.services a {
+  margin-top: auto;
+  font-weight: 650;
+  font-size: 0.94rem;
+  color: var(--rust);
+}
+.services a:hover {
+  text-decoration: underline;
+}
+.accent {
+  color: var(--action);
+}
+#how-it-works,
+#delivery {
+  background: var(--cloud);
+}
+.steps {
+  gap: 6%;
+}
+.steps li {
+  position: relative;
+}
+.steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 74px;
+  right: -11%;
+  top: 26px;
+  border-top: 2px dashed #c0c8d2;
+}
+.steps .icon {
+  color: white;
+  background: var(--ink);
+}
+#corporate .btn {
+  margin-top: 26px;
+}
+.checklist li {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-weight: 620;
+  padding: 14px 0;
+}
+.checklist li + li {
+  border-top: 1px solid var(--border);
+}
+.checklist svg {
+  color: var(--action);
+}
+@media (min-width: 1600px) {
+  .hero-photo {
+    left: calc(50% - 592px);
+    width: calc(50% + 592px);
+    object-fit: cover;
+    object-position: 50% 22%;
+  }
+  .hero::before {
+    background: linear-gradient(90deg, #080f19 calc(50% - 593px), #080f19bb 47%, transparent 60%);
+  }
+}
+@media (max-width: 1150px) {
+  .benefits li {
+    gap: 10px;
+  }
+  .benefits strong {
+    font-size: 0.95rem;
+  }
+  .benefits small {
+    font-size: 0.8rem;
+  }
+  .benefits .icon {
+    width: 42px;
+    height: 42px;
+  }
+  .hero-photo {
+    left: 13%;
+    width: 96%;
+    height: min(45vw, 100%);
+    mask-image: linear-gradient(to top, transparent, black 12%);
+  }
+  .hero {
+    min-height: 510px;
+  }
+  .hero p {
+    max-width: 43vw;
+  }
+  .hero .btn {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 960px) {
+  .hero {
+    min-height: 470px;
+    padding-block: 58px 95px;
+  }
+  .hero p {
+    max-width: 42vw;
+  }
+  .hero-photo {
+    top: 50%;
+    transform: translateY(-50%);
+    mask-image: linear-gradient(to bottom, transparent, black 11% 85%, transparent);
+  }
+  .hero .btn {
+    font-size: 0.9rem;
+    padding-inline: 14px;
+    min-height: 49px;
+  }
+  .hero .actions {
+    gap: 10px;
+  }
+  .hero::before {
+    background: linear-gradient(90deg, #080f19 14%, #080f19e6 34%, #080f19a6 49%, transparent 66%);
+  }
+  .benefits {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 0;
+    padding: 22px 0;
+    margin-top: -38px;
+  }
+  .benefits li {
+    justify-content: start;
+    padding-left: 10%;
+  }
+  .benefits li:nth-child(3) {
+    border-left: none;
+  }
+  .services {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    padding: 42px 0 calc(46vw + 48px);
+    align-items: start;
+  }
+  h1 {
+    font-size: clamp(2rem, 10.4vw, 3.65rem);
+  }
+  .hero-photo {
+    inset: auto 0 0 auto;
+    width: 127%;
+    height: 55vw;
+    object-fit: cover;
+    object-position: right center;
+    transform: none;
+    mask-image: none;
+  }
+  .hero::before {
+    background: linear-gradient(0deg, #080f191a 0%, transparent 34vw, #080f19 55vw);
+  }
+  .hero .eyebrow {
+    margin-bottom: 17px;
+    font-size: 0.76rem;
+  }
+  .hero p {
+    max-width: 510px;
+    font-size: 1rem;
+    margin-top: 16px;
+  }
+  .hero .actions {
+    margin-top: 22px;
+  }
+  .hero .btn {
+    gap: 6px;
+    padding-inline: 12px;
+    font-size: 0.88rem;
+  }
+  .hero .btn svg {
+    width: 18px;
+  }
+  .benefits {
+    margin-top: -25px;
+  }
+  .benefits li {
+    padding-left: 7%;
+  }
+  .services,
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .steps {
+    gap: 28px;
+  }
+  .steps li {
+    padding-left: 66px;
+  }
+  .steps .icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .steps h3 {
+    margin: 0;
+  }
+  .steps li::after {
+    display: none;
+  }
+}
+@media (max-width: 570px) {
+  .benefits {
+    gap: 22px 0;
+    border-radius: 12px;
+  }
+  .benefits li {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+    padding: 0 3px;
+  }
+  .benefits strong {
+    font-size: 0.83rem;
+  }
+  .benefits small {
+    font-size: 0.75rem;
+  }
+  .benefits .icon {
+    width: 36px;
+    height: 36px;
+  }
+  .benefits svg {
+    width: 21px;
+  }
+}
+@media (max-width: 370px) {
+  .hero .btn {
+    padding-inline: 9px;
+    font-size: 0.8rem;
+  }
+  .hero .btn svg {
+    display: none;
+  }
+}

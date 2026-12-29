@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GH">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101722" />
+    <meta
+      name="description"
+      content="Book a PhoenixRide courier in Accra for parcels, documents, meals and business orders. Explore same-day and nationwide deliveries across Ghana."
+    />
+    <link rel="icon" href="./images/phoenixride-logo.png" type="image/png" />
+    <link rel="preload" as="image" href="./images/courier.webp" />
+    <link rel="stylesheet" href="/src/styles/preloader.css" />
+    <title>PhoenixRide | Delivery Services in Ghana</title>
+  </head>
+  <body>
+    <!-- Show the brand while the React bundle starts. -->
+    <div id="ride-intro" role="status" aria-label="Loading PhoenixRide">
+      <div class="intro-lockup" aria-hidden="true">
+        <div class="intro-rider">
+          <div class="intro-logo">
+            <img src="./images/phoenixride-logo.png" alt="" fetchpriority="high" />
+          </div>
+        </div>
+        <div class="intro-name">Phoenix<span>Ride</span></div>
+        <div class="intro-road">
+          <span></span>
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M12 1a8.5 8.5 0 0 0-8.5 8.5C3.5 15.2 12 23 12 23s8.5-7.8 8.5-13.5A8.5 8.5 0 0 0 12 1m0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Honour direct links and saved preferences before React's first render.
+      {
+        const intro = document.getElementById('ride-intro')
+        const directLink = location.hash && location.hash !== '#home'
+        let reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        try {
+          reduce ||= localStorage.getItem('phoenixride-reduce-motion') === 'true'
+        } catch {
+          // Storage can be disabled in private browsing.
+        }
+        if (directLink || reduce) intro.remove()
+        else intro.dataset.start = performance.now()
+      }
+    </script>
+    <noscript>
+      <style>
+        #ride-intro {
+          display: none;
+        }
+      </style>
+      Please enable JavaScript to open PhoenixRide.
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

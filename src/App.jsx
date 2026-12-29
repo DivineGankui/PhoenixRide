@@ -1,0 +1,39 @@
+import { useEffect, useState } from 'react'
+import { useMotion, useReveals } from './useMotion.js'
+import { usePreloader } from './usePreloader.js'
+import { Header, Footer } from './components/Navigation.jsx'
+import { Hero, Services, HowItWorks, Corporate } from './components/Home.jsx'
+import Tracking from './components/Tracking.jsx'
+import Booking from './components/Booking.jsx'
+
+export default function App() {
+  const [service, setService] = useState('')
+
+  const motion = useMotion()
+  usePreloader(motion.reduced)
+  useReveals(motion.reduced)
+
+  // Support links shared from the original single-page website.
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1))
+    section?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <Header />
+      <main id="main">
+        <Hero reduced={motion.reduced} />
+        <Services onSelect={setService} />
+        <HowItWorks />
+        <Tracking />
+        <Corporate onSelect={setService} />
+        <Booking service={service} onSelect={setService} />
+      </main>
+      <Footer motion={motion} />
+    </>
+  )
+}

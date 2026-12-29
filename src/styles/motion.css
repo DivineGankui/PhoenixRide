@@ -1,0 +1,653 @@
+/* 10. Motion language and section entrances */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.75, 0.24, 1);
+  --spring: cubic-bezier(0.23, 1.45, 0.36, 1);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@keyframes pop {
+  from {
+    scale: 0.72;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes draw {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes check {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ping {
+  from {
+    scale: 0.8;
+    opacity: 0.7;
+  }
+  to {
+    scale: 1.9;
+    opacity: 0;
+  }
+}
+.entered {
+  animation: arrive 0.6s var(--ease-out) var(--wait, 0ms) backwards;
+}
+/* Keep interactive targets steady as they enter and receive pointer focus. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.split > .entered,
+.booking form,
+.booking .review,
+nav.open a,
+.services article.entered {
+  animation-name: fade-in;
+}
+.services .entered > :not(a) {
+  animation: arrive 0.48s var(--ease-out) var(--wait, 0ms) backwards;
+}
+:is(.footer-grid, .benefits, .checklist, .steps) > :nth-child(2),
+.split > .entered:nth-child(2) {
+  --wait: 85ms;
+}
+:is(.footer-grid, .benefits, .checklist, .steps) > :nth-child(3) {
+  --wait: 165ms;
+}
+:is(.benefits, .checklist) > :nth-child(4) {
+  --wait: 245ms;
+}
+@media (min-width: 961px) {
+  .services > :nth-child(3n + 2) {
+    --wait: 80ms;
+  }
+  .services > :nth-child(3n) {
+    --wait: 160ms;
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .services > :nth-child(even) {
+    --wait: 90ms;
+  }
+}
+/* 11. Navigation and buttons */
+header {
+  animation: drop-in 0.48s var(--ease-out) backwards;
+}
+@keyframes drop-in {
+  from {
+    translate: 0 -12px;
+    opacity: 0.15;
+  }
+}
+.brand-symbol {
+  transition: translate 0.3s var(--spring);
+}
+.brand:is(:hover, :focus-visible) .brand-symbol {
+  translate: 3px -2px;
+}
+@media (min-width: 1021px) {
+  nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -9px;
+    height: 2px;
+    background: var(--action);
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale 0.28s var(--ease-out);
+  }
+  nav a:is([aria-current], :hover, :focus-visible)::after {
+    scale: 1;
+  }
+}
+@media (max-width: 1020px) {
+  nav.open {
+    animation: drop-in 0.26s var(--ease-out);
+  }
+  nav.open a {
+    animation: fade-in 0.32s var(--ease-out) backwards;
+  }
+  nav.open a:nth-child(n + 3) {
+    animation-delay: 45ms;
+  }
+  nav.open a:nth-child(n + 5) {
+    animation-delay: 90ms;
+  }
+  .toggle svg {
+    animation: pop 0.28s var(--spring);
+  }
+}
+.btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    box-shadow 0.28s,
+    background-color 0.22s,
+    color 0.22s,
+    transform 0.25s var(--ease-out);
+}
+.btn::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 34%, #ffffff36 50%, transparent 66%);
+  transform: translateX(-105%);
+}
+@keyframes shine {
+  to {
+    transform: translateX(105%);
+  }
+}
+.btn:is(:hover, :focus-visible)::before {
+  animation: shine 0.65s ease-out;
+}
+.btn:not(.outline):hover {
+  box-shadow: 0 9px 24px #c6380438;
+}
+.btn:active {
+  transform: scale(0.975);
+}
+.btn svg {
+  flex: none;
+  transition: transform 0.38s var(--spring);
+}
+.btn:is(:hover, :focus-visible) svg {
+  transform: rotate(-9deg) scale(1.12);
+}
+
+/* 12. Hero photo sequence and playback controls */
+.hero {
+  padding-block: 64px 99px;
+}
+.scenes {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.hero-photo {
+  opacity: 0;
+  z-index: 0;
+  transition: opacity 1.05s ease-in-out;
+}
+.hero-photo.selected {
+  opacity: 1;
+}
+@media (min-width: 761px) {
+  .hero-photo.handover {
+    left: 9%;
+    width: 91%;
+  }
+  .hero-photo.packing {
+    left: 9%;
+    width: 94%;
+  }
+  .hero::before {
+    background-image:
+      linear-gradient(
+        90deg,
+        #080f19 9%,
+        #080f19f2 24%,
+        #080f19bf 42%,
+        #080f1914 61%,
+        transparent 77%
+      ),
+      linear-gradient(0deg, #080f1977, transparent 33%);
+  }
+}
+.hero .eyebrow,
+.hero p,
+.hero .actions,
+.scene-controls {
+  animation: arrive 0.63s var(--ease-out) backwards;
+}
+@keyframes headline {
+  from {
+    clip-path: inset(105% -5% -10%);
+    translate: 0 22px;
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(-10% -5% -10%);
+    translate: 0;
+    opacity: 1;
+  }
+}
+.hero h1 span {
+  animation: headline 0.67s var(--ease-out) 0.06s backwards;
+}
+.hero h1 span:last-child {
+  animation-delay: 0.17s;
+}
+.hero p {
+  animation-delay: 0.26s;
+}
+.hero .actions {
+  animation-delay: 0.34s;
+}
+.scene-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 21px;
+  width: fit-content;
+  animation-delay: 0.43s;
+}
+.scene-controls button {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  border-radius: 4px;
+}
+.photo-choice {
+  width: 41px;
+}
+.photo-choice span {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #ffffff57;
+  transition: background-color 0.2s;
+}
+.photo-choice:hover span {
+  background: #ffffffa8;
+}
+.photo-choice[aria-pressed='true'] span {
+  background: #ff814582;
+}
+.photo-choice i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: var(--orange);
+  animation: draw 7s linear both;
+}
+.scene-controls.paused .photo-choice[aria-pressed='true'] span {
+  background: var(--orange);
+}
+.scene-controls .playback {
+  width: 38px;
+  margin-left: 2px;
+}
+.playback:hover {
+  color: var(--orange);
+}
+.playback svg {
+  animation: pop 0.25s var(--spring);
+}
+@media (max-width: 960px) {
+  .hero {
+    padding-block: 42px 73px;
+  }
+  .scene-controls {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    padding-block: 35px calc(47vw + 39px);
+  }
+  .scene-controls {
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .hero-photo.handover {
+    width: 123%;
+  }
+  .hero::before {
+    background: linear-gradient(0deg, #080f191a, transparent 36vw, #080f19 55vw);
+  }
+}
+/* 13. Benefits, service cards and the collection route */
+.benefits .entered .icon,
+.steps .entered .icon {
+  animation: pop 0.55s var(--spring) calc(var(--wait, 0ms) + 110ms) backwards;
+}
+.benefits .icon,
+.steps .icon,
+.services .accent {
+  transition:
+    transform 0.4s var(--spring),
+    background 0.3s,
+    color 0.3s;
+}
+@media (hover: hover) {
+  .benefits li:hover .icon,
+  .steps li:hover .icon {
+    transform: translateY(-4px);
+    background: var(--action);
+    color: white;
+  }
+}
+.services article {
+  position: relative;
+  background: white;
+  transition:
+    transform 0.32s var(--ease-out),
+    box-shadow 0.32s,
+    border-color 0.3s;
+}
+.services article:is(:hover, :focus-within) {
+  transform: translateY(-6px);
+  border-color: #ffab7b;
+  box-shadow: 0 16px 32px -12px #161e3326;
+}
+.services a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.services article:is(:hover, :focus-within) .accent {
+  transform: translate(5px, -3px) rotate(-6deg) scale(1.12);
+}
+.services article:is(:hover, :focus-within) a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.steps li.entered::after {
+  transform-origin: left;
+  animation: draw 0.75s var(--ease-out) 0.22s backwards;
+}
+.steps li.entered:nth-child(2)::after {
+  animation-delay: 0.72s;
+}
+.steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  left: 74px;
+  top: 22px;
+  background: var(--orange);
+  z-index: 1;
+}
+@keyframes dispatch {
+  from {
+    left: 74px;
+  }
+  to {
+    left: calc(111% - 6px);
+  }
+}
+.steps li.entered::before {
+  animation: dispatch 0.85s var(--ease-out) 0.22s both;
+}
+.steps li.entered:nth-child(2)::before {
+  animation-delay: 0.72s;
+}
+.checklist .entered svg path,
+.status li svg path {
+  stroke-dasharray: 32;
+  animation: check 0.55s ease-out calc(0.18s + var(--wait, 0ms)) backwards;
+}
+@media (max-width: 760px) {
+  .steps li:not(:last-child)::before {
+    left: 25px;
+    top: 60px;
+    height: calc(100% - 40px);
+    width: 0;
+    border-left: 2px dashed #aebac8;
+    border-radius: 0;
+    background: none;
+    transform-origin: top;
+    animation: connect 0.65s var(--ease-out) 0.22s backwards;
+  }
+}
+@keyframes connect {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+/* 14. Tracking illustration and status feedback */
+.route-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 112px;
+  margin-bottom: 20px;
+}
+.route-base,
+.route-fill {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.route-base {
+  stroke: #a4b8cb;
+  stroke-dasharray: 2 9;
+}
+.route-fill {
+  stroke: #ff762e;
+  stroke-dasharray: 62 100;
+  opacity: 0;
+}
+.travelling .route-fill {
+  opacity: 1;
+  animation: journey 1.05s var(--ease-out);
+}
+@keyframes journey {
+  from {
+    stroke-dashoffset: 62;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.beacon,
+.checkpoint {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.beacon {
+  animation: ping 1.25s 0.95s 2;
+}
+.checkpoint {
+  animation: pop 0.36s var(--spring) 0.85s backwards;
+}
+.status h3,
+.status strong {
+  animation: arrive 0.4s var(--ease-out);
+}
+.status li {
+  animation: arrive 0.48s var(--ease-out) calc(var(--order) * 95ms) backwards;
+}
+.status li + li::before {
+  transform-origin: top;
+  animation: connect 0.35s ease-out calc(var(--order) * 120ms) backwards;
+}
+.status [aria-current] span {
+  animation: pop 0.48s var(--spring) 0.38s backwards;
+}
+.demo:hover {
+  color: white;
+}
+.search input {
+  flex: 1;
+}
+.search .btn {
+  flex: none;
+}
+
+/* 15. Booking steps, validation, review and edit */
+.booking-stages {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  font-size: 0.92rem;
+  font-weight: 670;
+  color: var(--muted);
+}
+.booking-stages li:first-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+}
+.booking-stages li:first-child::after {
+  content: '';
+  height: 3px;
+  flex: 1;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--action) 50%, var(--border) 50%) right / 200% 100%;
+  transition: background-position 0.55s var(--ease-out);
+}
+.booking-stages li:first-child:not([aria-current])::after {
+  background-position: left;
+}
+.booking-stages li[aria-current] {
+  color: var(--rust);
+}
+.booking :is(form, .review) {
+  animation: fade-in 0.34s ease-out;
+}
+.review [role='status']:not(:empty),
+.booking [role='alert'] {
+  animation: arrive 0.36s var(--ease-out);
+}
+input,
+textarea,
+select {
+  transition:
+    box-shadow 0.23s,
+    border-color 0.23s;
+}
+:is(input, textarea, select):focus {
+  border-color: var(--action);
+  box-shadow: 0 0 0 4px #ff621e24;
+}
+.select svg {
+  transition:
+    rotate 0.25s,
+    color 0.25s;
+}
+.select:focus-within svg {
+  color: var(--action);
+}
+.review button {
+  transition:
+    color 0.23s,
+    translate 0.23s;
+}
+.review button:hover {
+  translate: 0 -2px;
+}
+
+/* 16. Footer and user preferences */
+footer a:not(.brand) {
+  width: fit-content;
+  max-width: 100%;
+  transition:
+    translate 0.3s,
+    color 0.2s;
+}
+footer a:not(.brand):hover {
+  translate: 4px 0;
+}
+.copyright,
+.motion-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.copyright {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.motion-toggle {
+  min-height: 40px;
+}
+.motion-toggle span {
+  width: 36px;
+  height: 21px;
+  border: 1px solid #a1abba;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+}
+.motion-toggle span::after {
+  content: '';
+  background: white;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  transition: translate 0.2s;
+}
+.motion-toggle[aria-checked='true'] span {
+  background: var(--action);
+  border-color: var(--orange);
+}
+.motion-toggle[aria-checked='true'] span::after {
+  translate: 15px 0;
+}
+:root.reduce-motion {
+  scroll-behavior: auto;
+}
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+:root.reduce-motion
+  :is(.btn, .brand-symbol, .icon, .accent, .services article, footer a, .btn svg, .review button) {
+  transform: none !important;
+  translate: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root
+    :is(
+      .btn,
+      .brand-symbol,
+      .icon,
+      .accent,
+      .services article,
+      footer a,
+      .btn svg,
+      .review button
+    ) {
+    transform: none !important;
+    translate: none !important;
+  }
+}
+@media print {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
