@@ -16,7 +16,8 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import Delivery, SERVICES, STAGES, Status, StatusEvent
+from . import riders
+from .models import Delivery, Rider, SERVICES, STAGES, Status, StatusEvent
 from .views import create_booking, error, parse_request
 
 IN_PROGRESS = STAGES[1:-1]
@@ -83,14 +84,26 @@ def event_info(event):
     }
 
 
-def detail(order):
-    return {
+def detail(order, user):
+    result = {
         **{field: getattr(order, field) for field in ROW_FIELDS},
         'notes': order.notes,
         'package': order.package,
         'next': order.allowed_next(),
         'events': [event_info(e) for e in order.events.select_related('actor')],
     }
+
+    if riders.rider_permissions(user)['seeRiders']:
+        result.update(
+            rider=riders.rider_data(order.rider) if order.rider_id else None,
+            assignmentVersion=order.assignment_version,
+            assignments=[{
+                'rider': event.rider.name if event.rider else None,
+                'time': event.recorded_at,
+                'actor': actor_name(event.actor) if event.actor else 'Former staff',
+            } for event in order.assignments.select_related('rider', 'actor')],
+        )
+    return result
 
 
 def counts(query):
@@ -142,12 +155,22 @@ def workspace(request):
         'user': {'name': actor_name(user), 'username': user.get_username(),
                  'canEdit': user.has_perm('deliveries.change_delivery'),
                  'canAdd': user.has_perm('deliveries.add_delivery'),
-                 'admin': user.is_superuser},
+                 'admin': user.is_superuser, **riders.rider_permissions(user)},
         'now': now,
         'counts': counts(orders),
         'services': SERVICES,
         'labels': dict(Status.choices),
     }
+    fleet = result['user']['seeRiders']
+    if section == 'riders':
+        if not fleet:
+            return error('You cannot view riders.', 403)
+        return JsonResponse({**result, **riders.roster()})
+    if fleet and section == 'deliveries':
+        orders = riders.filter_rider(orders, data.get('rider', ''))
+        if data.get('open') == 'true':
+            orders = orders.filter(status__in=riders.OPEN)
+        result['riderOptions'] = list(Rider.objects.values('id', 'name', 'plate'))
     days = {'1': 1, '7': 7, '30': 30}.get(data.get('days'))
     if section == 'analytics':
         days = days or 7
@@ -167,7 +190,8 @@ def workspace(request):
     else:
         if days:
             orders = orders.filter(created_at__date__gte=today - timedelta(days=days - 1))
-        records = orders.order_by('-created_at', '-pk').values(*ROW_FIELDS)
+        fields = (*ROW_FIELDS, 'rider__name', 'rider_id', 'assignment_version') if fleet else ROW_FIELDS
+        records = orders.order_by('-created_at', '-pk').values(*fields)
     pages = Paginator(records, 6 if section == 'overview' else 12)
     page = pages.get_page(data.get('page', '1'))
     rows = list(page)
@@ -190,7 +214,7 @@ def create(request):
 @require_GET
 def delivery(request, pk):
     order = Delivery.objects.filter(pk=pk).first()
-    return JsonResponse(detail(order)) if order else error('Delivery no longer available.', 404)
+    return JsonResponse(detail(order, request.user)) if order else error('Delivery no longer available.', 404)
 
 
 @staff_api
@@ -207,10 +231,30 @@ def change_status(request, pk):
         return error('Delivery no longer available.', 404)
     if data.get('expected') != order.status:
         return error('Another dispatcher updated this order. Review the latest status.', 409,
-                     delivery=detail(order))
+                     delivery=detail(order, request.user))
     if data.get('status') not in order.allowed_next():
         return error('That change is not available at this stage.')
     order.status = data['status']
     order.save(update_fields=['status', 'updated_at'])
     order.events.create(status=order.status, actor=request.user)
-    return JsonResponse(detail(order))
+    return JsonResponse(detail(order, request.user))
+
+
+@staff_api
+@require_GET
+def fleet(request):
+    if not riders.rider_permissions(request.user)['seeRiders']:
+        return error('You cannot view riders.', 403)
+    return JsonResponse(riders.roster())
+
+
+@staff_api
+@require_POST
+def save_rider(request, pk=None):
+    return riders.save_profile(request, pk)
+
+
+@staff_api
+@require_POST
+def assign_rider(request, pk):
+    return riders.assign(request, pk, detail)

@@ -24,7 +24,32 @@ SERVICES = (
 )
 
 
+class Rider(models.Model):
+    class Vehicle(models.TextChoices):
+        BIKE = 'bike', 'Motorbike'
+        CAR = 'car', 'Car'
+        VAN = 'van', 'Van'
+        BICYCLE = 'bicycle', 'Bicycle'
+
+    name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=25, unique=True)
+    area = models.CharField(max_length=80, blank=True)
+    vehicle = models.CharField(max_length=12, choices=Vehicle, default=Vehicle.BIKE)
+    plate = models.CharField(max_length=20, blank=True)
+    on_duty = models.BooleanField(default=True)
+    revision = models.PositiveIntegerField(default=1, editable=False)
+
+    class Meta:
+        ordering = ['name', 'pk']
+
+    def __str__(self):
+        return self.name
+
+
 class Delivery(models.Model):
+    rider = models.ForeignKey(Rider, null=True, blank=True, related_name='deliveries',
+                              on_delete=models.PROTECT, editable=False)
+    assignment_version = models.PositiveIntegerField(default=0, editable=False)
     number = models.CharField(max_length=26, unique=True, default=tracking_code, editable=False)
     request_id = models.UUIDField(unique=True, editable=False)
     status = models.CharField(max_length=16, choices=Status, default=Status.RECEIVED, db_index=True)
@@ -65,3 +90,13 @@ class StatusEvent(models.Model):
 
     def __str__(self):
         return self.get_status_display()
+
+
+class AssignmentEvent(models.Model):
+    delivery = models.ForeignKey(Delivery, related_name='assignments', on_delete=models.CASCADE)
+    rider = models.ForeignKey(Rider, null=True, on_delete=models.PROTECT)
+    actor = models.ForeignKey('auth.User', null=True, on_delete=models.SET_NULL)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-recorded_at', '-pk']

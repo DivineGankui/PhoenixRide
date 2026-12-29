@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
+  Motorbike,
   Package,
   ChartColumn,
   History,
@@ -24,11 +25,14 @@ import { useMotion } from '../useMotion.js'
 import { request, displayTime, initials } from './api.js'
 import { Orders, Details, NewDelivery } from './Orders.jsx'
 import { Metrics, Reports } from './Reports.jsx'
+import { Riders } from './Riders.jsx'
 import './dispatch.css'
+import './riders.css'
 
 const sections = {
   overview: ['Dashboard', LayoutDashboard],
   deliveries: ['Deliveries', Package],
+  riders: ['Riders', Motorbike],
   activity: ['Activity log', History],
   analytics: ['Analytics', ChartColumn],
 }
@@ -38,7 +42,7 @@ const queues = {
   picked_up: 'Picked up',
   in_transit: 'Out for delivery',
 }
-const defaults = { q: '', days: '', status: '', service: '', page: 1 }
+const defaults = { q: '', days: '', status: '', service: '', rider: '', open: '', page: 1 }
 const compact = window.matchMedia('(max-width: 880px)')
 
 function WorkspaceNav({ data, query, navigate, close }) {
@@ -61,16 +65,18 @@ function WorkspaceNav({ data, query, navigate, close }) {
       </div>
       <nav>
         <h3>Workspace</h3>
-        {Object.entries(sections).map(([section, [name, Icon]]) => (
-          <button
-            key={name}
-            aria-current={section === query.section ? 'page' : undefined}
-            onClick={() => navigate(section)}
-          >
-            <Icon />
-            {name}
-          </button>
-        ))}
+        {Object.entries(sections)
+          .filter(([key]) => key !== 'riders' || data.user.seeRiders)
+          .map(([section, [name, Icon]]) => (
+            <button
+              key={name}
+              aria-current={section === query.section ? 'page' : undefined}
+              onClick={() => navigate(section)}
+            >
+              <Icon />
+              {name}
+            </button>
+          ))}
         <h3>Delivery queues</h3>
         {Object.entries(queues).map(([status, name]) => (
           <button
@@ -208,11 +214,18 @@ function Select({ label, value, options, onChange }) {
   return (
     <div className="select">
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-        {Object.entries(options).map(([key, text]) => (
-          <option key={key} value={key}>
-            {text}
-          </option>
-        ))}
+        {Object.entries(options)
+          .sort(([a, labelA], [b, labelB]) => {
+            const numericA = /^\d+$/.test(a)
+            const numericB = /^\d+$/.test(b)
+            if (label === 'Rider' && numericA && numericB) return labelA.localeCompare(labelB)
+            return Number(numericA) - Number(numericB)
+          })
+          .map(([key, text]) => (
+            <option key={key} value={key}>
+              {text}
+            </option>
+          ))}
       </select>
       <ChevronDown size={16} />
     </div>
@@ -273,7 +286,8 @@ function Dashboard() {
   }, [query, revision])
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!document.hidden && !panel) setRevision((n) => n + 1)
+      if (!document.hidden && !panel && !document.querySelector('dialog[open]'))
+        setRevision((n) => n + 1)
     }, 30000)
     return () => clearInterval(timer)
   }, [panel])
@@ -283,7 +297,7 @@ function Dashboard() {
     return () => clearTimeout(timer)
   }, [toast])
   useEffect(() => {
-    if (draft === query.q) return
+    if (draft === query.q || query.section === 'riders') return
     const timer = setTimeout(() => {
       if (query.section === 'activity' || query.section === 'deliveries') filter({ q: draft })
       else navigate('deliveries', { q: draft })
@@ -338,13 +352,14 @@ function Dashboard() {
         )}
       </main>
     )
-  const { section, days, status, service } = query
+  const { section, days, status, service, rider } = query
+  const fleet = section === 'riders'
   const overview = section === 'overview'
   const activity = section === 'activity'
   const report = section === 'analytics'
   const openList = (status, service = '') =>
     navigate('deliveries', { status, service, days: report ? days : '' })
-  const filters = !!(draft || days || service || status)
+  const filters = !!(draft || days || service || status || rider || query.open)
   const create = () => setPanel('create')
   const nav = (
     <WorkspaceNav data={data} query={query} navigate={navigate} close={() => setSidebar(false)} />
@@ -383,13 +398,17 @@ function Dashboard() {
             <input
               ref={search}
               maxLength={100}
-              placeholder="Search deliveries…"
-              aria-label="Search tracking number, customer, phone or address"
+              placeholder={fleet ? 'Search riders…' : 'Search deliveries…'}
+              aria-label={
+                fleet
+                  ? 'Search rider name, phone, area or vehicle'
+                  : 'Search tracking number, customer, phone or address'
+              }
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setDraft('')
-                if (e.key === 'Enter') {
+                if (!fleet && e.key === 'Enter') {
                   if (activity || section === 'deliveries') filter({ q: draft })
                   else navigate('deliveries', { q: draft })
                 }
@@ -420,7 +439,7 @@ function Dashboard() {
               {error} <button onClick={() => refresh()}>Retry</button>
             </div>
           )}
-          {!overview && (
+          {!overview && !fleet && (
             <div className="tools">
               <h2 className="mobile">{title}</h2>
               {!report && <SlidersHorizontal size={19} />}
@@ -441,6 +460,29 @@ function Dashboard() {
                     }}
                     onChange={(service) => filter({ service })}
                   />
+                  {data.user.seeRiders && (
+                    <Select
+                      label="Rider"
+                      value={rider}
+                      options={{
+                        '': 'All riders',
+                        unassigned: 'Unassigned · open',
+                        assigned: 'Assigned · open',
+                        ...Object.fromEntries(
+                          (data.riderOptions || []).map((r) => [
+                            r.id,
+                            r.name + (r.plate ? ' · ' + r.plate : ''),
+                          ]),
+                        ),
+                      }}
+                      onChange={(rider) => filter({ rider, open: '' })}
+                    />
+                  )}
+                  {query.open && (
+                    <button className="outline" onClick={() => filter({ open: '' })}>
+                      Open only <X size={14} />
+                    </button>
+                  )}
                 </>
               )}
               <Select
@@ -481,7 +523,15 @@ function Dashboard() {
                   <Metrics data={data} openList={openList} reduced={motion.reduced} />
                 </>
               )}
-              {report ? (
+              {fleet ? (
+                <Riders
+                  data={data}
+                  search={draft}
+                  navigate={navigate}
+                  refresh={refresh}
+                  clear={() => setDraft('')}
+                />
+              ) : report ? (
                 <Reports data={data} period={days} openList={openList} />
               ) : (
                 <Orders

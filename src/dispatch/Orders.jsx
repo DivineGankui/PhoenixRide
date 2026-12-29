@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
 import {
-  X,
   Check,
   Copy,
   Phone,
@@ -15,14 +14,8 @@ import {
 } from 'lucide-react'
 import { request, displayTime, initials } from './api.js'
 
-export function Badge({ status, labels }) {
-  return (
-    <span className={'badge ' + status}>
-      <i />
-      {status === 'received' ? 'New request' : labels[status]}
-    </span>
-  )
-}
+import { Dialog, Badge } from './Panel.jsx'
+import { AssignmentPanel, RiderSummary } from './Assignment.jsx'
 
 export function Orders({ data, activity, overview, onOpen, onPage, onAll, onReset, filtered }) {
   return (
@@ -62,7 +55,7 @@ export function Orders({ data, activity, overview, onOpen, onPage, onAll, onRese
               <tr>
                 <th>Customer</th>
                 <th>{activity ? 'Updated by' : 'Route'}</th>
-                {!activity && <th>Service</th>}
+                {!activity && <th>{data.user.seeRiders ? 'Service / Rider' : 'Service'}</th>}
                 <th>Status</th>
                 <th>{activity ? 'Updated' : 'Booked'}</th>
                 <th aria-label="Open" />
@@ -107,7 +100,17 @@ export function Orders({ data, activity, overview, onOpen, onPage, onAll, onRese
                       </>
                     )}
                   </td>
-                  {!activity && <td className="service-cell">{row.type}</td>}
+                  {!activity && (
+                    <td className="service-cell">
+                      {row.type}
+                      {data.user.seeRiders && (
+                        <small className="assigned-name">
+                          {row.rider__name ||
+                            (!['delivered', 'cancelled'].includes(row.status) ? 'Unassigned' : '')}
+                        </small>
+                      )}
+                    </td>
+                  )}
                   <td className="state-cell">
                     <Badge labels={data.labels} status={row.status} />
                   </td>
@@ -151,39 +154,6 @@ export function Orders({ data, activity, overview, onOpen, onPage, onAll, onRese
   )
 }
 
-// Native modal semantics provide keyboard focus containment and restoration.
-export function Dialog({ title, close, busy, children }) {
-  const box = useRef(null)
-  useEffect(() => {
-    const node = box.current
-    node.showModal()
-    return () => node.close()
-  }, [])
-  return (
-    <dialog
-      ref={box}
-      aria-labelledby="panel-title"
-      onCancel={(e) => {
-        e.preventDefault()
-        if (!busy) close()
-      }}
-      onClick={(e) => {
-        if (!busy && e.target === box.current) close()
-      }}
-    >
-      <div className="drawer">
-        <div className="drawer-top">
-          <h2 id="panel-title">{title}</h2>
-          <button className="icon-btn" aria-label="Close" disabled={busy} onClick={close}>
-            <X />
-          </button>
-        </div>
-        {children}
-      </div>
-    </dialog>
-  )
-}
-
 function TrackingNumber({ number }) {
   const [hint, setHint] = useState('')
   useEffect(() => {
@@ -211,6 +181,7 @@ function TrackingNumber({ number }) {
 }
 
 export function Details({ id, data, close, refreshed }) {
+  const [assigning, setAssigning] = useState(false)
   const [order, setOrder] = useState(null)
   const [error, setError] = useState('')
   const [choice, setChoice] = useState('')
@@ -251,6 +222,22 @@ export function Details({ id, data, close, refreshed }) {
       setBusy(false)
     }
   }
+  if (assigning)
+    return (
+      <AssignmentPanel
+        order={order}
+        data={data}
+        close={() => setAssigning(false)}
+        saved={(fresh, note) => {
+          setOrder(fresh)
+          setChoice('')
+          setError('')
+          setSaved(note)
+          setAssigning(false)
+          refreshed()
+        }}
+      />
+    )
   const canEdit = data.user.canEdit && order?.next.length > 0
   return (
     <Dialog title="Delivery details" close={close} busy={busy}>
@@ -288,6 +275,13 @@ export function Details({ id, data, close, refreshed }) {
                 <Phone />
               </a>
             </div>
+            {data.user.seeRiders && (
+              <RiderSummary
+                order={order}
+                edit={data.user.assignRiders && !busy && !choice && order.next.length > 0}
+                start={() => setAssigning(true)}
+              />
+            )}
             <div className="stops">
               <div>
                 <CircleDot size={17} />

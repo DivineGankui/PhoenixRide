@@ -1,0 +1,597 @@
+/* Fleet header and animated route */
+.team-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 24px 3%;
+  background: linear-gradient(110deg, #101b30 12%, #192e50);
+  color: white;
+  border-radius: 18px;
+  animation: enter 0.42s var(--ease);
+}
+.team-banner h2 {
+  font-size: clamp(24px, 2vw, 32px);
+}
+.team-banner p {
+  color: #cedcec;
+  font-size: 14px;
+  margin: 5px 0 17px;
+}
+.team-actions,
+.waiting,
+.rider-heading,
+.rider-info > *,
+.rider-actions,
+.workload,
+.workload button,
+.team-tabs,
+.team-tabs button,
+.rider-state,
+.rider-summary > div,
+.rider-summary summary,
+.rider-line,
+.choices button,
+.route-summary > span,
+.duty-switch {
+  display: flex;
+  align-items: center;
+}
+.team-actions {
+  gap: 20px;
+}
+.team-actions .primary {
+  background: #eb510f;
+  height: 39px;
+}
+.waiting {
+  gap: 7px;
+  color: #f5f7fc;
+  font-size: 13px;
+  font-weight: 560;
+  padding: 7px 0;
+}
+.waiting:hover {
+  color: #ffa879;
+}
+.waiting b {
+  padding: 1px 8px;
+  background: #ffffff20;
+  border-radius: 6px;
+}
+.team-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 54%;
+  mask-image: linear-gradient(to right, transparent, black 30%);
+  background: radial-gradient(ellipse at 54% 92%, #b4542c74, transparent 61%);
+}
+.team-art svg {
+  mask-image: linear-gradient(to left, transparent, black 12%);
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+}
+.team-art img {
+  position: absolute;
+  bottom: 8%;
+  right: 31%;
+  width: min(29%, 143px);
+  filter: drop-shadow(0 7px 5px #08122094);
+  animation: ride 1.15s var(--ease) backwards;
+}
+.route-line {
+  animation: route 2.3s var(--ease);
+}
+.beacon {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: pulse-pin 2s ease-out 0.65s 2;
+}
+@keyframes pulse-pin {
+  from {
+    transform: scale(0.35);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+.team-tabs {
+  gap: clamp(6px, 1vw, 15px);
+  border-bottom: 1px solid #dce3ed;
+}
+.team-tabs button {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 7px 13px;
+  gap: 8px;
+  color: var(--dim);
+  position: relative;
+}
+.team-tabs button:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transition: transform 0.32s var(--ease);
+}
+.team-tabs button:is(:hover, [aria-pressed='true']) {
+  color: var(--red);
+}
+.team-tabs button[aria-pressed='true']:after {
+  transform: scaleX(1);
+}
+.team-tabs span {
+  font-size: 11px;
+  font-weight: 650;
+  background: #e7ebf2;
+  color: #546377;
+  min-width: 23px;
+  border-radius: 7px;
+  padding: 2px 6px;
+}
+.team-tabs button[aria-pressed='true'] span {
+  color: var(--red);
+  background: #ffe5d5;
+}
+
+/* Rider directory */
+.rider-grid {
+  display: grid;
+  gap: clamp(14px, 1.35vw, 22px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));
+}
+.rider-card {
+  padding: 20px;
+  min-width: 0;
+  animation: enter 0.48s var(--ease) var(--delay) backwards;
+  transition:
+    transform 0.27s var(--ease),
+    box-shadow 0.27s,
+    border-color 0.27s;
+  display: flex;
+  flex-direction: column;
+}
+.rider-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px #1c34550c;
+  border-color: #d5deeb;
+}
+.rider-heading {
+  gap: 13px;
+}
+.rider-heading .initials {
+  height: 48px;
+  width: 48px;
+  font-size: 16px;
+  border-radius: 16px;
+}
+.rider-heading div {
+  min-width: 0;
+}
+.rider-heading h3 {
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.025em;
+}
+.rider-heading .icon-btn {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  width: 32px;
+  height: 32px;
+}
+.rider-heading .icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.rider-state {
+  color: var(--label);
+  gap: 7px;
+  margin: 4px 0 0 2px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.rider-state i {
+  width: 7px;
+  height: 7px;
+  background: var(--dot);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--glow);
+}
+.rider-state.free {
+  --label: #087655;
+  --dot: #13b883;
+  --glow: #dcf9ef;
+}
+.rider-state.busy {
+  --label: #1d61bd;
+  --dot: #397df7;
+  --glow: #e5f0ff;
+}
+.rider-state.off {
+  --label: #647185;
+  --dot: #94a2b5;
+  --glow: #eff2f6;
+}
+.rider-info {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  flex: 1;
+}
+.rider-info > * {
+  gap: 10px;
+  font-size: 13px;
+  color: #4c5c71;
+  overflow-wrap: anywhere;
+  min-height: 21px;
+}
+.rider-info svg {
+  width: 16px;
+  height: 16px;
+  color: #8190a5;
+}
+.rider-info a:hover {
+  color: var(--red);
+}
+.rider-info b {
+  background: #f4f6fa;
+  color: #526076;
+  padding: 2px 7px;
+  font-size: 11px;
+  border-radius: 5px;
+  letter-spacing: 0.03em;
+}
+.workload {
+  background: #f5f7fb;
+  border-radius: 11px;
+  padding: 7px 4px;
+  margin-bottom: 16px;
+}
+.workload button {
+  flex: 1;
+  justify-content: center;
+  color: var(--dim);
+  font-size: 12px;
+  gap: 6px;
+  min-height: 31px;
+}
+.workload button + button {
+  border-left: 1px solid #dce2ec;
+}
+.workload b {
+  font-size: 17px;
+  color: var(--ink);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.workload svg {
+  width: 13px;
+  height: 13px;
+  color: #8998af;
+}
+.workload button:hover,
+.workload button:hover svg {
+  color: var(--red);
+}
+.rider-actions {
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rider-actions .text-button {
+  color: #526075;
+  font-weight: 600;
+  gap: 2px;
+}
+.rider-actions .text-button:hover {
+  color: var(--red);
+}
+.rider-actions .outline {
+  border-color: #ffdfcb;
+  background: #fff3eb;
+  color: #c23d04;
+  font-size: 12.5px;
+  height: 36px;
+  padding-inline: 12px;
+}
+.rider-actions .outline:hover:enabled {
+  background: #ffe5d5;
+  transform: translateY(-1px);
+}
+.more-riders {
+  justify-self: center;
+  background: white;
+}
+.duty-switch {
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--faint);
+  padding: 14px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.duty-switch small {
+  font-weight: 450;
+}
+.duty-switch input {
+  flex: none;
+  width: 42px;
+  height: 25px;
+  appearance: none;
+  cursor: pointer;
+  background: #9faabb;
+  border-radius: 20px;
+  position: relative;
+  padding: 0;
+  border: none;
+  margin: 0;
+  transition: background 0.2s;
+}
+.duty-switch input:after {
+  content: '';
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  width: 19px;
+  height: 19px;
+  left: 3px;
+  top: 3px;
+  box-shadow: 0 1px 5px #18263c33;
+  transition: transform 0.22s var(--ease);
+}
+.duty-switch input:checked {
+  background: #099b70;
+}
+.duty-switch input:checked:after {
+  transform: translateX(17px);
+}
+.duty-switch input:not(:checked):focus {
+  background: #9faabb;
+}
+fieldset input[aria-invalid='true'] {
+  border-color: #c33c4b;
+}
+
+/* Private assignment panel */
+.select:has([aria-label='Rider']) {
+  max-width: 205px;
+}
+.toast {
+  overflow-wrap: anywhere;
+}
+.assigned-name {
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rider-summary {
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+.rider-summary > div {
+  gap: 12px;
+}
+.rider-summary > div > svg {
+  color: var(--orange);
+}
+.rider-summary a {
+  display: block;
+  color: var(--dim);
+  font-size: 12px;
+}
+.rider-summary button {
+  margin-left: auto;
+  flex: none;
+  gap: 3px;
+}
+.rider-summary summary {
+  font-size: 12px;
+  gap: 6px;
+  color: var(--dim);
+  margin-top: 12px;
+  width: fit-content;
+}
+.rider-summary summary:hover {
+  color: var(--red);
+}
+.rider-summary p {
+  margin: 10px 0 0 20px;
+  font-size: 13px;
+  animation: enter 0.26s var(--ease);
+}
+.assign .search {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.assign .search input[type='search'] {
+  min-width: 0;
+  width: 100%;
+}
+.fixed-choice {
+  padding: 15px 16px;
+  background: #f3f6fb;
+  border-radius: 13px;
+  margin-bottom: 16px;
+}
+.fixed-choice > small {
+  margin-top: 10px;
+}
+.route-summary,
+.rider-line {
+  width: 100%;
+  min-width: 0;
+}
+.route-summary > span {
+  justify-content: space-between;
+  gap: 6px;
+}
+.route-summary .badge,
+.rider-line .badge {
+  flex: none;
+  font-size: 11px;
+}
+.route-summary small {
+  margin: 4px 0;
+}
+.route-summary p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #475872;
+}
+.route-summary svg {
+  display: inline-block;
+  vertical-align: middle;
+  color: var(--orange);
+}
+.rider-line {
+  gap: 10px;
+}
+.rider-line div {
+  flex: 1;
+  min-width: 0;
+}
+.rider-line .badge {
+  margin-left: auto;
+}
+.choices {
+  animation: enter 0.3s var(--ease);
+}
+.choices button {
+  text-align: left;
+  gap: 7px;
+  padding: 15px 6px;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.choices button > svg {
+  color: var(--dim);
+}
+.choices button:hover {
+  background: #fff7f1;
+}
+.assign .pages {
+  justify-content: center;
+}
+.review-assignment {
+  animation: enter 0.25s var(--ease);
+}
+.review-assignment > p {
+  font-size: 13px;
+  color: var(--dim);
+  margin-top: 20px;
+}
+@media (max-width: 1100px) {
+  .rider-card {
+    padding: 16px;
+  }
+  .rider-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  }
+  .team-art {
+    width: 49%;
+  }
+}
+@media (max-width: 700px) {
+  .team-banner {
+    padding: 20px 16px;
+  }
+  .team-art {
+    width: 45%;
+    height: 76%;
+    top: 0;
+  }
+  .team-art img {
+    width: 58%;
+    right: 10%;
+    bottom: 11%;
+  }
+  .team-art svg {
+    display: none;
+  }
+  .team-banner h2 {
+    max-width: 70%;
+    font-size: 21px;
+  }
+  .team-banner p {
+    max-width: 65%;
+    font-size: 13px;
+  }
+  .team-actions {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .team-tabs {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .team-tabs button {
+    font-size: 12px;
+    padding-inline: 3px;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .select:has([aria-label='Rider']) {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .rider-line {
+    flex-wrap: wrap;
+  }
+  .rider-line .badge {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+  .rider-summary button {
+    font-size: 12px;
+  }
+  .toast {
+    overflow-wrap: anywhere;
+  }
+  .assigned-name {
+    white-space: normal;
+  }
+}
+@media (max-width: 510px) {
+  .team-tabs button {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .team-actions .primary {
+    padding: 0 11px;
+  }
+  .team-actions .waiting {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .team-art {
+    width: 37%;
+    height: 62%;
+  }
+  .team-art img {
+    width: 77%;
+    right: 9%;
+  }
+  .rider-heading h3 {
+    font-size: 16px;
+  }
+  .rider-card {
+    padding: 18px;
+  }
+}

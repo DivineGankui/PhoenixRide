@@ -37,6 +37,17 @@ Use a separate staff account for each dispatcher. Grant staff status and the vie
 
 Open the dashboard at the Django address after a build. Select any total or queue to filter deliveries. The overview shows all-time counts and seven-day booking trends grouped by current status. Analytics covers bookings created in the selected period in Accra time. The activity log uses the time each status changed. Lists refresh every 30 seconds while visible with the details panel closed. Press / to search. Use the account menu to reduce motion.
 
+## Rider management
+
+Use the existing Django launcher after updating. It applies migration 0002 automatically. Existing bookings start unassigned. Back up the local database with the server stopped before upgrading.
+
+1. In **Dashboard → Riders**, click **Add rider**. Enter a name, unique phone number and vehicle. Area and registration are optional. A local Ghanaian phone number is stored in +233 format.
+2. Use **Assign delivery** on an on-duty rider, select an open unassigned booking and confirm. Alternatively, open a booking from Deliveries and use **Assign rider**. Choose **Change** to reassign or remove a rider. Contact the rider directly about pickup. The profile does not create a login or send messages.
+3. A rider can hold multiple jobs. Off-duty riders keep their current assignments and cannot receive new ones. Delivered and cancelled bookings retain their rider for history and no longer count as active. Assignment changes are recorded privately inside each booking. Update the delivery status separately when the parcel moves.
+4. Search by name, phone, service area, vehicle or registration. The counts on each card open the matching jobs. The **Unassigned** button shows open deliveries awaiting a rider.
+
+Superusers already have full access. For other staff, use Django admin to grant **View delivery** and **View rider**. Grant **Change delivery** to assign and update bookings. Grant **Add rider** and **Change rider** to manage profiles and duty status.
+
 ## Storage and deployment
 
 Local database and key files live in `$HOME\.phoenixride` outside the project and XAMPP. Keep the directory private. Stop the server and back up db.sqlite3 and django.key before moving machines. Setting PHOENIX_DATA_DIR to a different absolute private folder selects a separate database and environment.
