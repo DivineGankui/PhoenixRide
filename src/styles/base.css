@@ -210,63 +210,7 @@ p {
   top: -34%;
 }
 
-/* 03. Contact and footer */
-footer {
-  background: var(--ink);
-  color: #d1d8e2;
-}
-.footer-grid {
-  padding-block: 62px;
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1.1fr;
-  gap: 30px;
-}
-footer .brand {
-  color: white;
-}
-footer .brand-symbol {
-  background: white;
-  border-radius: 9px;
-  width: 50px;
-  height: 40px;
-}
-footer .brand img {
-  width: 142%;
-  left: -21%;
-  top: -22%;
-}
-footer h2 {
-  font:
-    700 1rem Inter,
-    sans-serif;
-  letter-spacing: 0;
-  color: white;
-  margin-bottom: 18px;
-}
-footer p {
-  color: inherit;
-}
-.footer-grid > div:not(:first-child) > *:not(h2) {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  font-size: 0.95rem;
-  overflow-wrap: anywhere;
-}
-footer svg {
-  width: 18px;
-  flex: none;
-  color: var(--orange);
-}
-footer a:hover {
-  color: var(--orange);
-}
-.copyright {
-  border-top: 1px solid #ffffff26;
-  padding: 22px 0;
-  font-size: 0.875rem;
-}
+/* 03. Shared responsive layouts */
 @media (max-width: 1150px) {
   .wrap {
     width: 92%;
@@ -284,8 +228,7 @@ footer a:hover {
   .wrap {
     width: 90%;
   }
-  .split,
-  .footer-grid {
+  .split {
     grid-template-columns: 1fr;
     gap: 30px;
   }
@@ -296,9 +239,6 @@ footer a:hover {
   .brand-symbol {
     width: 42px;
     height: 33px;
-  }
-  .footer-grid {
-    padding-block: 42px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

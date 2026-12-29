@@ -386,53 +386,6 @@ select {
 }
 
 /* 16. Footer and user preferences */
-footer a:not(.brand) {
-  width: fit-content;
-  max-width: 100%;
-  transition:
-    translate 0.3s,
-    color 0.2s;
-}
-footer a:not(.brand):hover {
-  translate: 4px 0;
-}
-.copyright,
-.motion-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.copyright {
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-.motion-toggle {
-  min-height: 40px;
-}
-.motion-toggle span {
-  width: 36px;
-  height: 21px;
-  border: 1px solid #a1abba;
-  border-radius: 15px;
-  display: flex;
-  align-items: center;
-  padding: 3px;
-}
-.motion-toggle span::after {
-  content: '';
-  background: white;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  transition: translate 0.2s;
-}
-.motion-toggle[aria-checked='true'] span {
-  background: var(--action);
-  border-color: var(--orange);
-}
-.motion-toggle[aria-checked='true'] span::after {
-  translate: 15px 0;
-}
 :root.reduce-motion {
   scroll-behavior: auto;
 }

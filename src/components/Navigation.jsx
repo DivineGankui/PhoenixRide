@@ -1,19 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  Building2,
-  Headset,
-  House,
-  Layers,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Package,
-  Phone,
-  Route,
-  ScanLine,
-} from 'lucide-react'
+import { Building2, Headset, House, Layers, Package, Route, ScanLine } from 'lucide-react'
 import { navItems } from '../content.js'
-import { contact } from '../delivery.js'
 import { useMarker, useSectionNavigation } from './useSectionNavigation.js'
 import '../styles/navigation.css'
 
@@ -30,7 +17,7 @@ const tracking = navItems.find(([id]) => id === 'tracking')
 const menuItems = [...pages, tracking]
 const compact = window.matchMedia('(max-width: 1080px)')
 
-function Brand() {
+export function Brand() {
   return (
     <a href="#home" className="brand" aria-label="PhoenixRide home">
       <span className="brand-symbol">
@@ -164,68 +151,5 @@ export function Header() {
       </div>
       <div className="nav-shade" aria-hidden="true" onClick={() => setOpen(false)} />
     </header>
-  )
-}
-
-// 02. Contact links and motion preference
-export function Footer({ motion }) {
-  return (
-    <footer>
-      <div className="wrap">
-        <div className="footer-grid">
-          <div data-reveal>
-            <Brand />
-            <p>You order now, we deliver faster.</p>
-          </div>
-          <div data-reveal>
-            <h2>Explore</h2>
-            {navItems.slice(1).map(([id, label]) => (
-              <a key={id} href={'#' + id}>
-                {label}
-              </a>
-            ))}
-          </div>
-          <div data-reveal>
-            <h2>Contact PhoenixRide</h2>
-            <a href={'mailto:' + contact.email}>
-              <Mail />
-              {contact.email}
-            </a>
-            {contact.phone && (
-              <a href={'tel:' + contact.phone}>
-                <Phone />
-                {contact.phone}
-              </a>
-            )}
-            {contact.whatsapp && (
-              <a href={contact.whatsapp} target="_blank" rel="noreferrer">
-                <MessageCircle />
-                WhatsApp
-              </a>
-            )}
-            <span>
-              <MapPin />
-              Accra, Ghana
-            </span>
-          </div>
-        </div>
-        <div className="copyright">
-          <span>© {new Date().getFullYear()} PhoenixRide. All rights reserved.</span>
-          {motion.systemReduced ? (
-            <span>Reduced motion enabled on this device</span>
-          ) : (
-            <button
-              type="button"
-              className="motion-toggle"
-              role="switch"
-              aria-checked={motion.reduced}
-              onClick={motion.toggle}
-            >
-              Reduce motion <span aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      </div>
-    </footer>
   )
 }

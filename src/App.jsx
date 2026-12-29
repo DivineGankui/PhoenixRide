@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useMotion, useReveals } from './useMotion.js'
 import { usePreloader } from './usePreloader.js'
-import { Header, Footer } from './components/Navigation.jsx'
+import { Header } from './components/Navigation.jsx'
+import Footer from './components/Footer.jsx'
 import { Hero, Services, HowItWorks } from './components/Home.jsx'
 import Corporate from './components/Business.jsx'
 import Contact from './components/Contact.jsx'
@@ -36,7 +37,7 @@ export default function App() {
         <Booking service={service} onSelect={setService} />
         <Contact />
       </main>
-      <Footer motion={motion} />
+      <Footer motion={motion} onSelect={setService} />
     </>
   )
 }
