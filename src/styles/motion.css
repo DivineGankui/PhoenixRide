@@ -64,7 +64,6 @@
 .split > .entered,
 .booking form,
 .booking .review,
-nav.open a,
 .services article.entered {
   animation-name: fade-in;
 }
@@ -110,38 +109,7 @@ header {
 .brand:is(:hover, :focus-visible) .brand-symbol {
   translate: 3px -2px;
 }
-@media (min-width: 1021px) {
-  nav a::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -9px;
-    height: 2px;
-    background: var(--action);
-    transform-origin: left;
-    scale: 0 1;
-    transition: scale 0.28s var(--ease-out);
-  }
-  nav a:is([aria-current], :hover, :focus-visible)::after {
-    scale: 1;
-  }
-}
-@media (max-width: 1020px) {
-  nav.open {
-    animation: drop-in 0.26s var(--ease-out);
-  }
-  nav.open a {
-    animation: fade-in 0.32s var(--ease-out) backwards;
-  }
-  nav.open a:nth-child(n + 3) {
-    animation-delay: 45ms;
-  }
-  nav.open a:nth-child(n + 5) {
-    animation-delay: 90ms;
-  }
-  .toggle svg {
-    animation: pop 0.28s var(--spring);
-  }
-}
+
 .btn {
   position: relative;
   overflow: hidden;

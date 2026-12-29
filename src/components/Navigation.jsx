@@ -1,7 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
-import { Mail, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react'
+import {
+  Building2,
+  Headset,
+  House,
+  Layers,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Package,
+  Phone,
+  Route,
+  ScanLine,
+} from 'lucide-react'
 import { navItems } from '../content.js'
 import { contact } from '../delivery.js'
+import { useMarker, useSectionNavigation } from './useSectionNavigation.js'
+import '../styles/navigation.css'
+
+const icons = {
+  home: House,
+  services: Layers,
+  'how-it-works': Route,
+  tracking: ScanLine,
+  corporate: Building2,
+  contact: Headset,
+}
+const pages = navItems.filter(([id]) => id !== 'tracking')
+const tracking = navItems.find(([id]) => id === 'tracking')
+const menuItems = [...pages, tracking]
+const compact = window.matchMedia('(max-width: 1080px)')
 
 function Brand() {
   return (
@@ -16,30 +43,26 @@ function Brand() {
   )
 }
 
+// 01. Sticky navigation, section highlight and mobile disclosure
 export function Header() {
-  const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('home')
   const header = useRef(null)
+  const nav = useRef(null)
   const toggle = useRef(null)
+  const [open, setOpen] = useState(false)
+  const [preview, setPreview] = useState(null)
+  const [mobile, setMobile] = useState(compact.matches)
+  const { active, scrolled } = useSectionNavigation(header)
+  const selected = preview || active
+  useMarker(nav, selected)
 
   useEffect(() => {
-    const sections = document.querySelectorAll('main section[id], footer')
-    function updateActive() {
-      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
-      const current = [...sections]
-        .filter(
-          (section) => section.getBoundingClientRect().top <= header.current.offsetHeight + 32,
-        )
-        .at(-1)
-      setActive(atEnd ? 'contact' : current?.id || 'home')
+    function reset() {
+      setMobile(compact.matches)
+      setOpen(false)
+      setPreview(null)
     }
-    updateActive()
-    window.addEventListener('scroll', updateActive, { passive: true })
-    window.addEventListener('resize', updateActive)
-    return () => {
-      window.removeEventListener('scroll', updateActive)
-      window.removeEventListener('resize', updateActive)
-    }
+    compact.addEventListener('change', reset)
+    return () => compact.removeEventListener('change', reset)
   }, [])
 
   useEffect(() => {
@@ -50,53 +73,101 @@ export function Header() {
     function escape(event) {
       if (event.key === 'Escape') {
         setOpen(false)
-        toggle.current.focus()
+        toggle.current.focus({ preventScroll: true })
       }
     }
-    document.addEventListener('pointerdown', closeOutside)
     document.addEventListener('focusin', closeOutside)
     document.addEventListener('keydown', escape)
     return () => {
-      document.removeEventListener('pointerdown', closeOutside)
       document.removeEventListener('focusin', closeOutside)
       document.removeEventListener('keydown', escape)
     }
   }, [open])
 
+  function followLink(event) {
+    const link = event.target.closest('a')
+    if (!link) return
+    setOpen(false)
+    setPreview(null)
+    // Transfer keyboard focus to the destination without delaying the native jump.
+    if (event.detail === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      const target = document.getElementById(link.hash.slice(1))
+      if (target) {
+        target.tabIndex = -1
+        target.focus({ preventScroll: true })
+      }
+    }
+  }
+
+  const book = (
+    <a
+      className="btn nav-book"
+      href="#delivery"
+      aria-current={active === 'delivery' ? 'location' : undefined}
+    >
+      <Package size={19} aria-hidden="true" />
+      Book a Delivery
+    </a>
+  )
+
   return (
-    <header ref={header}>
-      <div
-        className="wrap bar"
-        onClick={(event) => {
-          if (event.target.closest('a')) setOpen(false)
-        }}
-      >
-        <Brand />
-        <button
-          ref={toggle}
-          className="toggle"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="navigation"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
-        <nav id="navigation" className={open ? 'open' : ''} aria-label="Main">
-          {navItems.map(([id, label]) => (
-            <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
-        <a className="btn nav-book" href="#delivery">
-          Book a Delivery
-        </a>
+    <header className="site-header" ref={header} data-scrolled={scrolled} data-open={open}>
+      <div className="nav-surface">
+        <div className="wrap bar" onClick={followLink}>
+          <Brand />
+          {mobile && book}
+          <button
+            type="button"
+            ref={toggle}
+            className="toggle"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="navigation"
+            onClick={() => setOpen(!open)}
+          >
+            <span aria-hidden="true" />
+          </button>
+          <nav
+            id="navigation"
+            aria-label="Main"
+            ref={nav}
+            inert={mobile && !open}
+            onPointerLeave={() => setPreview(null)}
+            onBlur={() => setPreview(null)}
+          >
+            <span className="nav-marker" aria-hidden="true" />
+            {menuItems.map(([id, label], i) => {
+              const Icon = icons[id]
+              return (
+                <a
+                  key={id}
+                  href={'#' + id}
+                  className={id === 'tracking' ? 'nav-track' : undefined}
+                  style={{ '--order': i }}
+                  aria-current={active === id ? 'location' : undefined}
+                  data-selected={selected === id ? '' : undefined}
+                  onPointerEnter={(event) => {
+                    if (!mobile && event.pointerType === 'mouse') setPreview(id)
+                  }}
+                  onFocus={(event) => {
+                    if (!mobile && event.target.matches(':focus-visible')) setPreview(id)
+                  }}
+                >
+                  <Icon size={19} aria-hidden="true" />
+                  {label}
+                </a>
+              )
+            })}
+          </nav>
+          {!mobile && book}
+        </div>
       </div>
+      <div className="nav-shade" aria-hidden="true" onClick={() => setOpen(false)} />
     </header>
   )
 }
 
+// 02. Contact links and motion preference
 export function Footer({ motion }) {
   return (
     <footer id="contact">

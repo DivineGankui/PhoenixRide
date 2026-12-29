@@ -19,7 +19,7 @@
   --rust: #bb3607;
   --cloud: #f5f7fa;
   --border: #dfe4eb;
-  --bar: 80px;
+  --bar: 84px;
   font:
     100%/1.6 Inter,
     Arial,
@@ -173,7 +173,7 @@ p {
   stroke-width: 1.85;
 }
 
-/* 02. Header and responsive navigation */
+/* 02. Skip link and shared brand */
 .skip {
   position: fixed;
   top: -100px;
@@ -185,25 +185,9 @@ p {
 .skip:focus {
   top: 10px;
 }
-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: white;
-  box-shadow: 0 1px 0 #1017220c;
-}
-.bar,
-nav,
 .brand {
   display: flex;
   align-items: center;
-}
-.bar {
-  height: var(--bar);
-  justify-content: space-between;
-  gap: 16px;
-}
-.brand {
   gap: 7px;
   font-size: 1.55rem;
   letter-spacing: -0.055em;
@@ -224,34 +208,6 @@ nav,
   position: absolute;
   left: -31%;
   top: -34%;
-}
-nav {
-  gap: clamp(18px, 2.1vw, 36px);
-}
-nav a {
-  font-weight: 590;
-  font-size: 0.91rem;
-  letter-spacing: -0.02em;
-  position: relative;
-}
-nav a:hover,
-nav [aria-current] {
-  color: #cf3906;
-}
-nav [aria-current]::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -9px;
-  height: 2px;
-  background: var(--action);
-}
-.nav-book {
-  min-height: 46px;
-  padding: 10px 21px;
-  font-size: 0.93rem;
-}
-.toggle {
-  display: none;
 }
 
 /* 03. Contact and footer */
@@ -315,44 +271,10 @@ footer a:hover {
   .wrap {
     width: 92%;
   }
-  nav {
-    gap: 16px;
-  }
 }
-@media (max-width: 1020px) {
+@media (max-width: 1080px) {
   :root {
-    --bar: 70px;
-  }
-  .toggle {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 44px;
-    order: 3;
-  }
-  .nav-book {
-    margin-left: auto;
-  }
-  nav {
-    display: none;
-    position: absolute;
-    inset: 100% 0 auto;
-    padding: 12px 4% 22px;
-    background: white;
-    box-shadow: 0 15px 20px #10172215;
-    max-height: calc(100dvh - var(--bar));
-    overflow-y: auto;
-  }
-  nav.open {
-    display: grid;
-    gap: 0;
-  }
-  nav a {
-    padding: 12px;
-    font-size: 1rem;
-  }
-  nav [aria-current]::after {
-    display: none;
+    --bar: 72px;
   }
   .split {
     gap: 5%;
@@ -367,9 +289,6 @@ footer a:hover {
     grid-template-columns: 1fr;
     gap: 30px;
   }
-  .bar {
-    gap: 6px;
-  }
   .brand {
     font-size: 1.2rem;
     gap: 3px;
@@ -378,21 +297,8 @@ footer a:hover {
     width: 42px;
     height: 33px;
   }
-  .nav-book {
-    padding: 9px 12px;
-    font-size: 0.85rem;
-    min-height: 40px;
-  }
-  .toggle {
-    margin-right: -7px;
-  }
   .footer-grid {
     padding-block: 42px;
-  }
-}
-@media (max-width: 370px) {
-  .bar .brand-symbol {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
