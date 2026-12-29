@@ -23,37 +23,33 @@ const benefits = [
 export function Hero({ reduced }) {
   return (
     <>
-      <section id="home" className="hero">
-        <div className="wrap">
-          <div className="hero-content">
-            <div className="eyebrow">
-              <span className="flag" aria-hidden="true">
-                ★
-              </span>{' '}
-              Accra, Ghana
-            </div>
-            <h1>
-              <span>You order now,</span>
-              <span>we deliver faster.</span>
-            </h1>
-            <p>
-              From parcels and documents to meals and online orders, we deliver across Ghana with
-              speed and care.
-            </p>
-            <div className="actions">
-              <a href="#delivery" className="btn">
-                <Package />
-                Book a Delivery
-              </a>
-              <a href="#tracking" className="btn outline">
-                <ScanLine />
-                Track Delivery
-              </a>
-            </div>
-            <Slideshow reduced={reduced} />
-          </div>
+      <Slideshow reduced={reduced}>
+        <div className="hero-location">
+          <span className="flag" aria-hidden="true">
+            ★
+          </span>
+          Accra, Ghana
         </div>
-      </section>
+        <h1 id="hero-heading">
+          <span>You order now,</span>{' '}
+          <span>
+            we deliver <strong>faster.</strong>
+          </span>
+        </h1>
+        <p>
+          Book same-day delivery in Accra or send parcels, documents and online orders across Ghana.
+        </p>
+        <div className="actions">
+          <a href="#delivery" className="btn hero-book">
+            <Package aria-hidden="true" />
+            Book a Delivery
+          </a>
+          <a href="#tracking" className="btn hero-track">
+            <ScanLine aria-hidden="true" />
+            Track Delivery
+          </a>
+        </div>
+      </Slideshow>
       <ul className="wrap benefits">
         {benefits.map(([Icon, title, detail]) => (
           <li data-reveal key={title}>
