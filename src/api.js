@@ -23,7 +23,12 @@ export async function post(endpoint, data, signal) {
     const error = new Error(result.error || offline)
     error.status = response.status
     error.fields = result.fields
+    error.fareChanged = result.fareChanged
     throw error
+  }
+  if (endpoint === 'fare') {
+    if (typeof result?.fare?.version !== 'string') throw new Error(offline)
+    return result
   }
   if (!result?.number || (endpoint === 'track' && !Array.isArray(result.steps))) {
     throw new Error(offline)

@@ -18,6 +18,7 @@ export async function request(path, body, signal) {
   if (!result || !response.ok) {
     const problem = new Error(result?.error || 'Could not reach dispatch. Please try again.')
     problem.fields = result?.fields
+    problem.fareChanged = result?.fareChanged
     problem.delivery = result?.delivery
     throw problem
   }

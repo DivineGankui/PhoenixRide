@@ -10,7 +10,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import BookingForm, HandoverForm
-from .models import Delivery, STAGES, Status
+from . import pricing
+from .models import Delivery, SERVICES, STAGES, Status
 
 
 @never_cache
@@ -71,6 +72,7 @@ def create_booking(request, actor=None):
             raise ValueError
     except ValueError:
         return error('A valid request ID is required.')
+    version = data.pop('fareVersion', None)
     if data.keys() - set(BookingForm.Meta.fields):
         return error('Unexpected booking field.')
     form = BookingForm(data)
@@ -79,12 +81,19 @@ def create_booking(request, actor=None):
 
     # Retrying a request after a dropped connection returns the same number.
     with transaction.atomic():
-        order, created = Delivery.objects.get_or_create(request_id=key, defaults=form.cleaned_data)
-        if created:
-            order.record_status(actor)
-        elif any(getattr(order, k) != v for k, v in form.cleaned_data.items()):
-            return error('This request ID is already in use.', 409)
-    return JsonResponse({'number': order.number}, status=201 if created else 200)
+        existing = Delivery.objects.filter(request_id=key).first()
+        if existing:
+            if any(getattr(existing, k) != v for k, v in form.cleaned_data.items()):
+                return error('This request ID is already in use.', 409)
+            return JsonResponse({'number': existing.number, 'fare': existing.fare})
+        card = pricing.current()
+        if version is not None and version != card['version']:
+            return error('Rates have changed. Check the new estimate before submitting.', 409,
+                         fareChanged=True)
+        fare = pricing.calculate(form.cleaned_data, card)
+        order = Delivery.objects.create(request_id=key, fare=fare, **form.cleaned_data)
+        order.record_status(actor)
+    return JsonResponse({'number': order.number, 'fare': order.fare}, status=201)
 
 
 @never_cache
@@ -126,3 +135,24 @@ def save_transition(order, data, actor):
     order.save(update_fields=['status', 'updated_at'])
     order.record_status(actor, **proof)
     return None
+
+
+@never_cache
+@require_GET
+def fare_areas(request):
+    entries = pricing.areas(pricing.current()['settings'])
+    return JsonResponse({'areas': sorted(name for name, _ in entries)})
+
+
+@never_cache
+@require_POST
+def estimate(request):
+    data = parse_request(request, 180)
+    if isinstance(data, HttpResponse):
+        return data
+    if set(data) != {'pickup', 'destination', 'type'} or data['type'] not in SERVICES:
+        return error('Choose a service and enter both locations.')
+    start, end = data['pickup'].strip(), data['destination'].strip()
+    if not start or not end or max(len(start), len(end)) > 100 or start.casefold() == end.casefold():
+        return error('Enter two different addresses, up to 100 characters each.')
+    return JsonResponse({'fare': pricing.calculate(data, pricing.current())})

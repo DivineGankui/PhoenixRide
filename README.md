@@ -72,6 +72,14 @@ Use the bell in the dispatch or rider dashboard. Choose **Unread** to filter the
 - Riders see current assignments. Reassignment removes the old alert, and closing a job removes it from the rider inbox. Completed jobs remain in the rider's existing History view.
 - Customers see a temporary banner when the status of the delivery they are currently tracking changes. Selecting the banner returns to tracking. Clearing the number stops updates. There are no background push, email or SMS messages.
 
+## Delivery pricing and fare calculator
+
+- Enter a pickup address, drop-off address and service in **Book a delivery** to get an estimate before providing contact details. A preview sends just these three fields to Django. Enter areas as part of real addresses, for example “Oxford Street, Osu” and “East Legon”. The sample Local Delivery base fee of GH₵15.00 plus the A–B route fee of GH₵8.00 gives GH₵23.00.
+- Open **Dashboard → Pricing** as the owner. To delegate, grant staff **View delivery** and **Can change rate card**. Edit **Service fees**, **Route fees** and the comma-separated **Areas** in zones A, B and C. Route fees apply in both directions. A zero route fee adds nothing to the base. A blank service fee requests a quote.
+- The **Test a fare** panel previews edits before you select **Save rates**. The initial figures and zone assignments are examples. Check them before clearing **Label estimates as sample rates** and saving. Each save affects new requests only.
+- Matching uses whole area names, ignoring case and punctuation. More specific names such as East Legon Hills take priority over East Legon. Unknown or conflicting zones and services with blank fees go to dispatch for a manual quote. Nationwide and international shipping start with blank fees. This is an area-based estimate with phone confirmation. No GPS routing or payments are involved.
+- Migration 0006 leaves previous deliveries without a fare. Each new booking stores its own estimate or manual-quote status. The rate card version is checked at submission and retries preserve the original receipt. Fare details are available to dispatch and on the customer’s receipt. They are excluded from public tracking.
+
 ## Storage and deployment
 
 Local database and key files live in `$HOME\.phoenixride` outside the project and XAMPP. Keep the directory private. Stop the server and back up db.sqlite3 and django.key before moving machines. Setting PHOENIX_DATA_DIR to a different absolute private folder selects a separate database and environment.

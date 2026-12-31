@@ -1,0 +1,154 @@
+/* Fare calculator and saved estimate */
+.fare-card {
+  text-align: left;
+  background: #f6f8fb;
+  color: #516074;
+  border-radius: 16px;
+  overflow: hidden;
+  font:
+    14px/1.5 Inter,
+    Arial,
+    sans-serif;
+  box-shadow: inset 0 0 0 1px #e4eaf1;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.review .fare-card,
+.receipt .fare-card,
+.drawer-scroll > .fare-card {
+  margin: 18px 0;
+}
+.fare-top {
+  background: radial-gradient(ellipse at 90% 130%, #324968, transparent 72%), #132139;
+  color: white;
+  isolation: isolate;
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.fare-mark {
+  width: min(34%, 182px);
+  height: auto;
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: -1;
+}
+.fare-kicker,
+.fare-card .fare-retry,
+.fare-detail > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fare-kicker {
+  font-weight: 600;
+  font-size: 13px;
+  color: #f0f4ff;
+  flex-wrap: wrap;
+}
+.fare-kicker svg {
+  color: #ff985e;
+}
+.fare-kicker span {
+  background: #ffe6cd;
+  color: #873809;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.fare-total {
+  display: block;
+  margin-top: 6px;
+  font:
+    800 clamp(21px, 7.8cqi, 32px)/1.2 Manrope,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.fare-hint {
+  font-size: 13px;
+  max-width: 70%;
+  margin-top: 6px;
+  color: #d3deef;
+}
+.fare-card button.fare-retry {
+  color: white;
+  text-decoration: underline;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.fare-detail {
+  padding: 13px 19px 15px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.fare-detail b {
+  margin-left: auto;
+  color: #16243a;
+  white-space: nowrap;
+}
+.fare-locations {
+  color: #17253a;
+  font-weight: 650;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed #ced6e1;
+  margin-bottom: 3px;
+  overflow-wrap: anywhere;
+}
+.fare-locations svg {
+  color: #ce4107;
+  flex: none;
+}
+@container (max-width: 330px) {
+  .fare-mark {
+    opacity: 0.24;
+  }
+  .fare-hint {
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fare-pin {
+    animation: fare-drop 0.64s cubic-bezier(0.2, 0.9, 0.25, 1.3) both;
+  }
+  .fare-loading {
+    animation: fare-rotate 0.85s linear infinite;
+  }
+  .fare-path {
+    animation: fare-travel 2s ease-out;
+  }
+  .fare-detail,
+  .fare-total {
+    animation: fare-rise 0.42s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+  .fare-detail {
+    animation-delay: 0.05s;
+  }
+}
+@keyframes fare-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fare-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+@keyframes fare-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fare-travel {
+  from {
+    stroke-dashoffset: 80;
+  }
+}

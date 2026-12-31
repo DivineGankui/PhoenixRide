@@ -32,6 +32,9 @@ urlpatterns = [
     path('api/csrf/', views.csrf),
     path('api/deliveries/', views.book),
     path('api/track/', views.track),
+    path('api/fare/', views.estimate),
+    path('api/areas/', views.fare_areas),
+    path('dashboard/pricing/', dashboard.update_rates),
 ]
 
 # Serve only the generated frontend folders in local development.

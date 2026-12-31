@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from . import riders
+from . import pricing, riders
 from .models import Delivery, Rider, SERVICES, STAGES, Status, StatusEvent
 from .views import create_booking, error, parse_request, save_transition
 
@@ -115,6 +115,7 @@ def detail(order, user):
     result = {
         **{field: getattr(order, field) for field in ROW_FIELDS},
         'assignmentVersion': order.assignment_version,
+        'fare': order.fare,
         'notes': order.notes,
         'package': order.package,
         'next': order.allowed_next(),
@@ -182,6 +183,7 @@ def workspace(request):
     orders = Delivery.objects.all()
     result = {
         'user': {'name': actor_name(user), 'username': user.get_username(),
+                 'canPrice': user.has_perm('deliveries.change_ratecard'),
                  'canEdit': user.has_perm('deliveries.change_delivery'),
                  'canAdd': user.has_perm('deliveries.add_delivery'),
                  'admin': user.is_superuser, **riders.rider_permissions(user)},
@@ -190,6 +192,10 @@ def workspace(request):
         'services': SERVICES,
         'labels': dict(Status.choices),
     }
+    if section == 'pricing':
+        if not result['user']['canPrice']:
+            return error('You cannot manage delivery pricing.', 403)
+        return JsonResponse({**result, 'rates': pricing.current()})
     fleet = result['user']['seeRiders']
     if section == 'riders':
         if not fleet:
@@ -292,3 +298,22 @@ def save_rider(request, pk=None):
 @require_POST
 def assign_rider(request, pk):
     return riders.assign(request, pk, detail)
+
+
+@staff_api
+@require_POST
+@transaction.atomic
+def update_rates(request):
+    if not request.user.has_perm('deliveries.change_ratecard'):
+        return error('You do not have permission to edit delivery pricing.', 403)
+    data = parse_request(request, 30)
+    if isinstance(data, HttpResponse):
+        return data
+    if data.pop('version', None) != pricing.current(lock=True)['version']:
+        return error('Rates changed in another session. Reload the latest rates before saving.', 409)
+    try:
+        settings = pricing.validate(data)
+    except ValueError as exc:
+        return error(str(exc))
+    pricing.RateCard.objects.create(settings=settings, editor=request.user)
+    return JsonResponse(pricing.current())

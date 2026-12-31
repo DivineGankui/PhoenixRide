@@ -1,9 +1,11 @@
+import Pricing from '../pricing/Pricing.jsx'
 import Inbox from '../notifications/Inbox.jsx'
 import { ProofLibrary } from '../proof/Receipts.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
+  Calculator,
   FileCheck2,
   Motorbike,
   Package,
@@ -37,6 +39,7 @@ const sections = {
   deliveries: ['Deliveries', Package],
   riders: ['Riders', Motorbike],
   proof: ['Proof of delivery', FileCheck2],
+  pricing: ['Pricing', Calculator],
   activity: ['Activity log', History],
   analytics: ['Analytics', ChartColumn],
 }
@@ -70,7 +73,11 @@ function WorkspaceNav({ data, query, navigate, close }) {
       <nav>
         <h3>Workspace</h3>
         {Object.entries(sections)
-          .filter(([key]) => key !== 'riders' || data.user.seeRiders)
+          .filter(
+            ([key]) =>
+              (key !== 'riders' || data.user.seeRiders) &&
+              (key !== 'pricing' || data.user.canPrice),
+          )
           .map(([section, [name, Icon]]) => (
             <button
               key={name}
@@ -357,6 +364,7 @@ function Dashboard() {
       </main>
     )
   const { section, days, status, service, rider } = query
+  const pricing = section === 'pricing'
   const fleet = section === 'riders'
   const proof = section === 'proof'
   const overview = section === 'overview'
@@ -449,7 +457,7 @@ function Dashboard() {
               {error} <button onClick={() => refresh()}>Retry</button>
             </div>
           )}
-          {!overview && !fleet && (
+          {!overview && !fleet && !pricing && (
             <div className="tools">
               <h2 className="mobile">{title}</h2>
               {!report && <SlidersHorizontal size={19} />}
@@ -533,7 +541,9 @@ function Dashboard() {
                   <Metrics data={data} openList={openList} reduced={motion.reduced} />
                 </>
               )}
-              {proof ? (
+              {pricing ? (
+                <Pricing data={data} refresh={refresh} />
+              ) : proof ? (
                 <ProofLibrary
                   data={data}
                   filtered={filters}

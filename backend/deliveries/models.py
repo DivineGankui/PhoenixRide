@@ -47,6 +47,7 @@ class Rider(models.Model):
 
 
 class Delivery(models.Model):
+    fare = models.JSONField(null=True, editable=False)
     rider = models.ForeignKey(Rider, null=True, blank=True, related_name='deliveries',
                               on_delete=models.PROTECT, editable=False)
     assignment_version = models.PositiveIntegerField(default=0, editable=False)
@@ -142,3 +143,10 @@ class Notification(models.Model):
             models.UniqueConstraint(fields=['delivery', 'kind', 'version'],
                                     name='unique_delivery_notification'),
         ]
+
+
+class RateCard(models.Model):
+    """Each save publishes a complete revision. Older revisions are never edited."""
+    settings = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    editor = models.ForeignKey('auth.User', null=True, on_delete=models.SET_NULL)

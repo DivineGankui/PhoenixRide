@@ -71,11 +71,11 @@ class DeliveryAdmin(admin.ModelAdmin):
     list_per_page = 30
     search_fields = ('number', 'name', 'phone', 'pickup', 'destination')
     readonly_fields = ('number', 'created_at', 'updated_at', 'name', 'phone', 'type',
-                       'pickup', 'destination', 'package', 'notes')
+                       'pickup', 'destination', 'package', 'notes', 'estimate')
     fieldsets = (
         ('Dispatch', {'fields': ('number', 'status', ('created_at', 'updated_at'))}),
         ('Customer', {'fields': ('name', 'phone')}),
-        ('Delivery details', {'fields': ('type', 'pickup', 'destination', 'package', 'notes')}),
+        ('Delivery details', {'fields': ('type', 'pickup', 'destination', 'package', 'notes', 'estimate')}),
     )
     inlines = [EventInline]
 
@@ -86,6 +86,15 @@ class DeliveryAdmin(admin.ModelAdmin):
                 'fields': ('recipient', 'received_by', 'handover'),
             }),)
         return self.fieldsets
+
+    @admin.display(description='Fare estimate')
+    def estimate(self, obj):
+        if not obj.fare:
+            return 'No saved estimate'
+        if not obj.fare['total']:
+            return 'Manual quote'
+        prefix = 'Sample · ' if obj.fare['sample'] else ''
+        return f"{prefix}GH₵ {obj.fare['total']}"
 
     @admin.display(description='Status', ordering='status')
     def stage(self, obj):

@@ -1,0 +1,219 @@
+/* Dispatch pricing workspace */
+.pricing {
+  min-width: 0;
+  animation: fare-rise 0.35s var(--ease);
+}
+.rates-heading,
+.rates-heading > div:last-child,
+.rate-tabs,
+.rate-tabs button,
+.rate-row,
+.rate-row > span,
+.rate-preview h3,
+.rate-note,
+.rate-mode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rates-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.rates-heading h2 {
+  font-size: 25px;
+}
+.pricing p:not([role='alert']) {
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.rate-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.rate-editor,
+.rate-preview {
+  padding: clamp(17px, 2vw, 28px);
+  min-width: 0;
+}
+.rate-tabs {
+  background: #f2f5f9;
+  border-radius: 13px;
+  padding: 4px;
+  gap: 3px;
+}
+.rate-tabs button {
+  justify-content: center;
+  flex: 1;
+  border-radius: 10px;
+  padding: 11px 0;
+  font-size: 13px;
+  color: var(--dim);
+  font-weight: 600;
+  gap: 6px;
+}
+.rate-tabs button[aria-pressed='true'] {
+  color: #b23606;
+  background: white;
+  box-shadow: 0 2px 6px #0f1e3315;
+}
+.rate-tabs button:hover {
+  color: var(--red);
+}
+.rate-fields {
+  animation: fare-rise 0.25s ease-out;
+}
+.rate-fields p {
+  padding: 12px 0;
+}
+.rate-row {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 13px;
+  font-weight: 600;
+  animation: fare-rise 0.3s var(--ease) calc(var(--position) * 35ms) backwards;
+}
+.rate-row > span {
+  gap: 7px;
+}
+.rate-input,
+.rate-preview select,
+.rate-areas textarea {
+  border-radius: 10px;
+  background: #fafbfe;
+  border: 1px solid #d9e1eb;
+  padding: 10px 12px;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+}
+.rate-input {
+  font-size: 12px;
+  color: #67768c;
+}
+.rate-input input {
+  width: 78px;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.rate-input:focus-within,
+.rate-preview select:focus,
+.rate-areas textarea:focus {
+  background: white;
+  border-color: #f3854c;
+  box-shadow: 0 0 0 3px #ff68271a;
+  outline: none;
+}
+.rate-preview label,
+.rate-areas {
+  font-size: 13px;
+  display: block;
+  margin-top: 17px;
+  font-weight: 600;
+}
+.rate-areas textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  font-weight: 400;
+  margin-top: 6px;
+  line-height: 1.65;
+}
+.rate-preview label span {
+  display: block;
+  position: relative;
+  margin-top: 7px;
+}
+.rate-preview select {
+  width: 100%;
+  padding-right: 32px;
+  appearance: none;
+  font-weight: 450;
+  font-size: 14px;
+}
+.rate-preview label svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.rate-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin-bottom: 20px;
+}
+.rate-mode,
+.rate-note {
+  align-items: flex-start;
+  margin-top: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rate-mode input {
+  margin: 2px 0;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.rate-mode small {
+  font-weight: 400;
+  margin-top: 3px;
+}
+.rate-note {
+  font-size: 12px;
+  color: var(--dim);
+  font-weight: 450;
+  cursor: default;
+}
+.rate-preview h3 svg,
+.rate-note svg {
+  color: var(--red);
+}
+.rate-preview h3 {
+  font-size: 19px;
+}
+@media (max-width: 1010px) and (min-width: 881px), (max-width: 770px) {
+  .rate-columns {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 1160px) {
+  .rate-tabs button svg {
+    display: none;
+  }
+}
+@media (max-width: 475px) {
+  .rate-tabs button {
+    font-size: 11px;
+  }
+  .rate-row {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .rate-input {
+    padding: 10px 7px;
+  }
+  .rate-row > span {
+    gap: 4px;
+  }
+  .rate-input input {
+    width: 67px;
+    font-size: 13px;
+  }
+  .rate-editor,
+  .rate-preview {
+    padding: 14px;
+  }
+}

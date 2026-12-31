@@ -1,3 +1,4 @@
+import { AreaList, FareCard, useFare } from '../pricing/Fare.jsx'
 import Handover from '../proof/Handover.jsx'
 import { Receipt } from '../proof/Receipts.jsx'
 import { useState, useEffect, useRef } from 'react'
@@ -296,6 +297,7 @@ export function Details({ id, data, close, refreshed }) {
             <Badge status={order.status} labels={data.labels} />
             <TrackingNumber number={order.number} />
             <Receipt order={order} />
+            {order.fare && <FareCard fare={order.fare} />}
             <div className="person">
               <span className="initials">{initials(order.name)}</span>
               <div>
@@ -439,10 +441,13 @@ export function NewDelivery({ data, close, created }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [fields, setFields] = useState({})
+  const [route, setRoute] = useState({})
+  const quote = useFare(route)
   const previous = useRef(null)
   async function submit(event) {
     event.preventDefault()
     if (busy) return
+    if (!quote.fare) return
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form))
     setError('')
@@ -451,10 +456,18 @@ export function NewDelivery({ data, close, created }) {
     try {
       const draft = JSON.stringify(values)
       if (draft !== previous.current?.draft) previous.current = { draft, id: crypto.randomUUID() }
-      const result = await request('create/', { ...values, requestId: previous.current.id })
+      const result = await request('create/', {
+        ...values,
+        requestId: previous.current.id,
+        fareVersion: quote.fare.version,
+      })
       created(result.number)
     } catch (err) {
       setError(err.message)
+      if (err.fareChanged) {
+        quote.retry()
+        form.querySelector('.fare-card')?.scrollIntoView({ block: 'center' })
+      }
       if (err.fields) {
         setFields(err.fields)
         form.elements.namedItem(Object.keys(err.fields)[0])?.focus()
@@ -469,6 +482,7 @@ export function NewDelivery({ data, close, created }) {
         <div className="drawer-scroll">
           <fieldset disabled={busy}>
             <legend>Customer details</legend>
+            <AreaList areas={quote.areas} />
             {[
               ['name', 'Full name'],
               ['phone', 'Phone number'],
@@ -480,6 +494,10 @@ export function NewDelivery({ data, close, created }) {
                 <input
                   required
                   name={key}
+                  {...(['pickup', 'destination'].includes(key) && {
+                    list: 'fare-areas',
+                    onChange: (e) => setRoute({ ...route, [key]: e.target.value }),
+                  })}
                   type={key === 'phone' ? 'tel' : 'text'}
                   maxLength={100}
                 />
@@ -488,7 +506,12 @@ export function NewDelivery({ data, close, created }) {
             ))}
             <label>
               Service
-              <select name="type" required defaultValue="">
+              <select
+                name="type"
+                required
+                defaultValue=""
+                onChange={(e) => setRoute({ ...route, type: e.target.value })}
+              >
                 <option value="" disabled>
                   Select service
                 </option>
@@ -498,6 +521,7 @@ export function NewDelivery({ data, close, created }) {
               </select>
               <small role="alert">{fields.type?.[0]}</small>
             </label>
+            <FareCard {...quote} />
             <label>
               Package (optional)
               <input name="package" maxLength={80} />
@@ -510,7 +534,7 @@ export function NewDelivery({ data, close, created }) {
         </div>
         <div className="drawer-bottom">
           {error && <p role="alert">{error}</p>}
-          <button type="submit" className="primary" disabled={busy}>
+          <button type="submit" className="primary" disabled={busy || !quote.fare}>
             {busy ? <LoaderCircle className="spin" /> : <CheckCircle2 />}Create delivery
           </button>
         </div>

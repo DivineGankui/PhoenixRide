@@ -1,3 +1,4 @@
+import { AreaList, FareCard, useFare } from '../pricing/Fare.jsx'
 import { useState, useRef, useEffect } from 'react'
 import {
   Check,
@@ -20,7 +21,7 @@ import ParcelArt from './ParcelArt.jsx'
 const empty = { name: '', phone: '', pickup: '', destination: '', package: '', notes: '' }
 
 // 01. The customer explicitly submits only after reviewing the details.
-function Receipt({ number, onTrack, onReset }) {
+function Receipt({ number, fare, onTrack, onReset }) {
   const [feedback, setFeedback] = useState('')
   async function copy() {
     try {
@@ -37,6 +38,7 @@ function Receipt({ number, onTrack, onReset }) {
       </span>
       <h3 tabIndex={-1}>Request received</h3>
       <p>Save your tracking number. Our team will call to confirm the price and pickup time.</p>
+      {fare && <FareCard fare={fare} />}
       <div className="receipt-number">
         <strong>{number}</strong>
         <button type="button" aria-label="Copy tracking number" onClick={copy}>
@@ -57,7 +59,7 @@ function Receipt({ number, onTrack, onReset }) {
   )
 }
 
-function Review({ data, onEdit, onSubmit, busy, failure }) {
+function Review({ data, quote, onEdit, onSubmit, busy, failure }) {
   return (
     <div className="review">
       <div className="review-heading">
@@ -86,14 +88,20 @@ function Review({ data, onEdit, onSubmit, busy, failure }) {
             ),
         )}
       </dl>
-      <p>Submit your request for a tracking number. We’ll call to confirm price and pickup time.</p>
+      <FareCard {...quote} />
+      {failure ? (
+        <p role="alert">{failure}</p>
+      ) : (
+        <p>
+          Submit your request for a tracking number. We’ll call to confirm price and pickup time.
+        </p>
+      )}
       <div className="actions">
-        <button className="btn" type="button" disabled={busy} onClick={onSubmit}>
+        <button className="btn" type="button" disabled={busy || !quote.fare} onClick={onSubmit}>
           <PackageCheck aria-hidden="true" />
           {busy ? 'Submitting…' : 'Submit delivery request'}
         </button>
       </div>
-      {failure && <p role="alert">{failure}</p>}
     </div>
   )
 }
@@ -105,6 +113,7 @@ export default function Booking({ service, onSelect, onTrack }) {
   const [swaps, setSwaps] = useState(0)
   const panel = useRef(null)
   const data = { ...details, type: service }
+  const quote = useFare(data)
   const issues = validateRequest(data)
   const completion = requiredFields.filter((name) => !issues[name]).length / requiredFields.length
 
@@ -114,7 +123,7 @@ export default function Booking({ service, onSelect, onTrack }) {
   const [failure, setFailure] = useState('')
   const [receipt, setReceipt] = useState('')
   async function submit() {
-    if (busy) return
+    if (busy || !quote.fare) return
     setFailure('')
     setBusy(true)
     try {
@@ -122,18 +131,28 @@ export default function Booking({ service, onSelect, onTrack }) {
       if (submission.current?.snapshot !== snapshot) {
         submission.current = { snapshot, id: crypto.randomUUID() }
       }
-      const { number } = await post('deliveries', { ...data, requestId: submission.current.id })
+      const result = await post('deliveries', {
+        ...data,
+        requestId: submission.current.id,
+        fareVersion: quote.fare.version,
+      })
       submission.current = null
       setDetails(empty)
       setErrors({})
       setReviewing(false)
       onSelect('')
-      setReceipt(number)
+      setReceipt(result)
       requestAnimationFrame(() => {
         panel.current?.scrollIntoView({ block: 'start' })
         panel.current?.querySelector('.receipt h3')?.focus({ preventScroll: true })
       })
     } catch (err) {
+      if (err.fareChanged) {
+        quote.retry()
+        requestAnimationFrame(() =>
+          panel.current?.querySelector('.fare-card')?.scrollIntoView({ block: 'center' }),
+        )
+      }
       if (err.fields) {
         setErrors(
           Object.fromEntries(
@@ -218,8 +237,8 @@ export default function Booking({ service, onSelect, onTrack }) {
           <div className="eyebrow">Delivery request</div>
           <h2 id="booking-title">Book a delivery</h2>
           <p>
-            Enter both locations and choose a service. We’ll confirm the price and pickup time with
-            you.
+            Include an area in each address to estimate the fare before booking. We’ll confirm the
+            price and pickup time by phone.
           </p>
           <ParcelArt reviewing={reviewing} />
           {!receipt && <RouteSummary data={data} swapped={swaps} />}
@@ -227,7 +246,8 @@ export default function Booking({ service, onSelect, onTrack }) {
         <div className="booking" data-reveal ref={panel}>
           {receipt ? (
             <Receipt
-              number={receipt}
+              number={receipt.number}
+              fare={receipt.fare}
               onTrack={onTrack}
               onReset={() => {
                 setReceipt('')
@@ -252,6 +272,7 @@ export default function Booking({ service, onSelect, onTrack }) {
               {reviewing ? (
                 <Review
                   data={data}
+                  quote={quote}
                   busy={busy}
                   failure={failure}
                   onSubmit={submit}
@@ -259,6 +280,7 @@ export default function Booking({ service, onSelect, onTrack }) {
                 />
               ) : (
                 <form noValidate onSubmit={review}>
+                  <AreaList areas={quote.areas} />
                   <div className="address-pair">
                     <label>
                       Pickup location
@@ -266,8 +288,9 @@ export default function Booking({ service, onSelect, onTrack }) {
                         <CircleDot aria-hidden="true" />
                         <input
                           {...field('pickup')}
+                          list="fare-areas"
                           maxLength={100}
-                          placeholder="Address or landmark"
+                          placeholder="Street or area, e.g. Osu"
                         />
                       </span>
                       {error('pickup')}
@@ -291,8 +314,9 @@ export default function Booking({ service, onSelect, onTrack }) {
                         <MapPin aria-hidden="true" />
                         <input
                           {...field('destination')}
+                          list="fare-areas"
                           maxLength={100}
-                          placeholder="Destination"
+                          placeholder="e.g. East Legon"
                         />
                       </span>
                       {error('destination')}
@@ -319,6 +343,7 @@ export default function Booking({ service, onSelect, onTrack }) {
                       placeholder="Documents, clothes, food"
                     />
                   </label>
+                  <FareCard {...quote} />
                   <label>
                     Full name
                     <input
