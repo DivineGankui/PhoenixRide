@@ -9,7 +9,7 @@ from django.middleware.csrf import get_token
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from .forms import BookingForm
+from .forms import BookingForm, HandoverForm
 from .models import Delivery, STAGES, Status
 
 
@@ -112,3 +112,17 @@ def track(request):
         'cancelled': order.status == Status.CANCELLED,
         'final': not order.allowed_next(),
     })
+
+
+def save_transition(order, data, actor):
+    """Called inside each dashboard's locked transaction after transition checks."""
+    proof = {}
+    if data['status'] == Status.DELIVERED:
+        form = HandoverForm(data)
+        if not form.is_valid():
+            return error(next(iter(form.errors.values()))[0], fields=dict(form.errors))
+        proof = form.proof(actor)
+    order.status = data['status']
+    order.save(update_fields=['status', 'updated_at'])
+    order.events.create(status=order.status, actor=actor, **proof)
+    return None

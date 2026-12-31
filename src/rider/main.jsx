@@ -1,3 +1,4 @@
+import Handover from '../proof/Handover.jsx'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -253,6 +254,18 @@ function JobDialog({ job, data, review, close, done }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const next = progressBody(job, data.stages)
+  if (confirm && next.status === 'delivered')
+    return (
+      <Handover
+        order={job}
+        close={close}
+        back={() => setConfirm(false)}
+        submit={async (proof) => {
+          const result = await call('jobs/' + job.id + '/status/', { ...next, ...proof })
+          done('Proof saved · ' + result.number)
+        }}
+      />
+    )
   async function save() {
     if (busy) return
     setBusy(true)
@@ -321,12 +334,7 @@ function JobDialog({ job, data, review, close, done }) {
         ) : confirm ? (
           <div className="confirm">
             <strong>Change status to “{data.labels[next.status]}”?</strong>
-            <p>
-              {next.status === 'delivered'
-                ? 'Only confirm after handover. This step is final. '
-                : ''}
-              The customer and dispatch will see this update.
-            </p>
+            <p>The customer and dispatch will see this update.</p>
             <div className="actions">
               <button disabled={busy} className="outline" onClick={() => setConfirm(false)}>
                 Go back

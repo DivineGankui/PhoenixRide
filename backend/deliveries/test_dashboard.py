@@ -86,7 +86,10 @@ class DashboardTests(TestCase):
     def test_transition_history_and_tracking(self):
         self.staff('change_delivery')
         for old, new in zip(STAGES, STAGES[1:]):
-            result = self.post(self.url + '/status', {'expected': old, 'status': new})
+            data = {'expected': old, 'status': new}
+            if new == 'delivered':
+                data.update(version='0', recipient='Test Recipient', received_by='recipient', handover='yes')
+            result = self.post(self.url + '/status', data)
             self.assertEqual(result.json()['events'][-1]['actor'], 'operator')
             track = self.client.post('/api/track/', {'number': self.order.number},
                                      content_type='application/json').json()

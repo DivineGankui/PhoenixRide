@@ -117,6 +117,8 @@ class RiderPortalTests(TestCase):
     def test_rider_steps_and_privacy(self):
         for old, new in zip(STAGES, STAGES[1:]):
             payload = dict(self.update, status=new, expected=old)
+            if new == 'delivered':
+                payload.update(recipient='Test Recipient', received_by='recipient', handover='yes')
             self.assertEqual(self.send(self.status, payload).status_code, 200)
             self.assertEqual(self.send(self.status, payload).status_code, 409)
             self.assertEqual(self.job.events.last().actor, self.account.user)

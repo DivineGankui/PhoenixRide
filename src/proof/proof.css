@@ -1,0 +1,425 @@
+/* Shared handover form */
+.pod-parcel,
+.pod-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 90% 150%, #543b45, transparent 68%),
+    linear-gradient(115deg, #101c30, #1f375a);
+  animation: enter 0.4s var(--ease);
+}
+.pod-parcel {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 23px;
+}
+.pod-parcel > span,
+.pod-ticket-head > span {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #ffffff17;
+  color: #ff9569;
+  flex: none;
+}
+.pod-parcel small {
+  color: #d9e3f3;
+  margin-top: 3px;
+}
+.pod-parcel p,
+.pod-private,
+.pod-confirm,
+.pod-stamp,
+.pod-line,
+.pod-ticket-head,
+.pod-heading span,
+.pod-options label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.pod-parcel p {
+  grid-column: 1/-1;
+  border-top: 1px solid #ffffff26;
+  padding-top: 13px;
+  font-weight: 550;
+  font-size: 13px;
+}
+.pod-parcel p svg {
+  color: #ff9760;
+}
+.handover fieldset {
+  gap: 20px;
+}
+.handover legend {
+  font:
+    800 17px Manrope,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.035em;
+  padding-bottom: 12px;
+}
+.pod-options {
+  display: grid;
+  gap: 9px;
+}
+.pod-options label {
+  position: relative;
+  cursor: pointer;
+  padding: 13px;
+  border: 1px solid #dfe5ed;
+  border-radius: 12px;
+  font-size: 13px;
+  min-height: 48px;
+  color: #455269;
+  transition:
+    border 0.24s,
+    background 0.24s,
+    color 0.24s;
+}
+.pod-options label:hover {
+  background: #f7f9fc;
+}
+.pod-options label:has(:checked) {
+  color: #ba3908;
+  background: #fff4ed;
+  border-color: #fa8049;
+}
+.pod-options label:has(:focus-visible) {
+  outline: 3px solid #fcaa75;
+  outline-offset: 2px;
+}
+.pod-options label input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  height: 100%;
+  width: 100%;
+}
+.pod-options span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  border: 1.5px solid #c7d0dd;
+  color: transparent;
+}
+.pod-options input:checked ~ span {
+  background: #db4507;
+  border-color: transparent;
+  color: white;
+  animation: pod-check 0.36s var(--ease);
+}
+.pod-confirm {
+  background: var(--faint);
+  border-radius: 12px;
+  padding: 14px;
+  cursor: pointer;
+  align-items: flex-start;
+  color: #394961;
+}
+.pod-confirm input[type='checkbox'] {
+  flex: none;
+  appearance: auto;
+  margin: 1px 0 0;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+.pod-confirm span {
+  overflow-wrap: anywhere;
+}
+.pod-private {
+  align-items: flex-start;
+  margin: 16px 3px 0;
+}
+.pod-private svg {
+  margin-top: 2px;
+}
+.handover .actions {
+  margin-top: 14px;
+}
+.handover .drawer-bottom .primary {
+  width: auto;
+  min-width: 45%;
+}
+.handover .drawer-bottom > p {
+  font-size: 12px;
+}
+@keyframes pod-check {
+  from {
+    transform: scale(0.65);
+    opacity: 0.2;
+  }
+  65% {
+    transform: scale(1.07);
+  }
+}
+
+/* Private receipts */
+.pod-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 143px;
+  padding: 23px 3%;
+}
+.pod-heading span {
+  font-weight: 550;
+  font-size: 12px;
+  gap: 7px;
+  color: #ffc09f;
+}
+.pod-heading h2 {
+  font:
+    800 clamp(22px, 2.1vw, 30px)/1.25 Manrope,
+    sans-serif;
+  margin: 7px 0 5px;
+}
+.pod-heading p {
+  font-size: 13px;
+  color: #dde6f2;
+}
+.pod-art {
+  position: absolute;
+  right: 3%;
+  bottom: 0;
+  z-index: -1;
+  height: 100%;
+  width: 44%;
+  mask-image: linear-gradient(90deg, transparent, black 24%);
+}
+.pod-art svg {
+  height: 100%;
+  width: 100%;
+}
+.pod-art path[stroke-dasharray] {
+  animation: route 2.6s var(--ease);
+}
+.pod-paper {
+  animation: enter 0.6s var(--ease);
+}
+.pod-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pod-check 0.5s var(--ease) 0.4s backwards;
+}
+.pod-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));
+}
+.pod-ticket {
+  text-align: left;
+  padding: 19px;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  animation: enter 0.46s var(--ease) var(--delay) backwards;
+  transition:
+    transform 0.27s var(--ease),
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+.pod-ticket:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px #182f520e;
+  border-color: #d0dceb;
+}
+.pod-ticket-head {
+  width: 100%;
+  font:
+    800 15px Manrope,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.pod-ticket-head > span {
+  color: #008762;
+  background: #def7ee;
+  border-radius: 11px;
+  width: 36px;
+  height: 36px;
+}
+.pod-ticket-head > svg {
+  margin-left: auto;
+  color: #738398;
+  transition: transform 0.25s;
+}
+.pod-ticket:hover .pod-ticket-head > svg {
+  transform: translateX(3px);
+  color: var(--red);
+}
+.pod-ticket > small {
+  margin: 10px 0 15px;
+  font-size: 11.5px;
+}
+.pod-ticket-person {
+  display: block;
+  width: 100%;
+  padding: 15px 0 3px;
+  border-top: 1px dashed #d7e0eb;
+}
+.pod-ticket-person strong {
+  display: block;
+  font:
+    800 18px Manrope,
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin-top: 2px;
+}
+.pod-line {
+  gap: 8px;
+  font-size: 12.5px;
+  color: #4b5c74;
+  padding: 7px 0 0;
+  width: 100%;
+}
+.pod-line svg {
+  width: 15px;
+  height: 15px;
+  color: #76889f;
+}
+.pod-line + .pod-line:not(.pod-date) {
+  margin-bottom: 16px;
+}
+.pod-date {
+  border-top: 1px solid var(--line);
+  padding: 14px 0 0;
+  margin-top: auto;
+  font-size: 11.5px;
+  flex-wrap: wrap;
+}
+.pod-date b {
+  color: var(--red);
+  margin-left: auto;
+  font-size: 12px;
+}
+.pod-legacy {
+  font-size: 13px;
+  background: #fff5dc;
+  border-radius: 9px;
+  padding: 13px;
+  margin-bottom: 16px;
+  color: #79500c;
+}
+.pod-receipt {
+  border: 1px solid #c9e7df;
+  border-radius: 15px;
+  background: linear-gradient(#effbf7, white);
+  padding: 16px 17px 10px;
+  margin: 16px 0 20px;
+  animation: enter 0.45s var(--ease);
+}
+.pod-stamp {
+  color: #057859;
+}
+.pod-stamp svg {
+  animation: pod-check 0.5s var(--ease);
+}
+.pod-stamp h3 {
+  margin: 0;
+}
+.pod-receipt dl {
+  margin: 13px 0 7px;
+  padding: 13px 0;
+  border-block: 1px dashed #c4dcd5;
+  gap: 10px;
+  font-size: 13px;
+}
+.pod-receipt dl div {
+  justify-content: space-between;
+}
+.pod-receipt dt {
+  min-width: 100px;
+}
+.pod-receipt dd {
+  text-align: right;
+  font-weight: 600;
+}
+.pod-receipt button {
+  color: #0c7156;
+}
+.pod-print-only {
+  display: none;
+}
+@media (max-width: 650px) {
+  .pod-heading {
+    padding: 19px 16px;
+    min-height: 124px;
+  }
+  .pod-heading h2 {
+    max-width: 190px;
+    font-size: 21px;
+  }
+  .pod-art {
+    height: auto;
+    right: -4%;
+    width: 48%;
+  }
+  .pod-ticket {
+    padding: 16px;
+  }
+  .pod-heading p {
+    font-size: 12px;
+  }
+  .pod-ticket-person strong {
+    font-size: 17px;
+  }
+  .pod-receipt {
+    padding: 14px;
+  }
+  .pod-receipt dl {
+    font-size: 12px;
+  }
+}
+@media print {
+  body:has(.pod-receipt) {
+    background: white;
+    overflow: visible;
+  }
+  .shell:has(.pod-receipt) > :not(dialog),
+  dialog:has(.pod-receipt) .drawer > :not(.drawer-scroll),
+  dialog .drawer-scroll:has(.pod-receipt) > :not(.pod-receipt),
+  .pod-receipt button {
+    display: none !important;
+  }
+  dialog:has(.pod-receipt),
+  dialog:has(.pod-receipt) :is(.drawer, .drawer-scroll) {
+    position: static !important;
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    height: auto;
+    overflow: visible;
+    animation: none;
+  }
+  dialog:has(.pod-receipt)::backdrop {
+    background: none;
+    backdrop-filter: none;
+  }
+  .pod-receipt {
+    color: black;
+    background: white;
+    border-color: #aaa;
+    animation: none;
+    padding: 24px;
+  }
+  .pod-print-only {
+    display: block;
+    margin: 18px 0;
+  }
+}

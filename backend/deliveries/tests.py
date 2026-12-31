@@ -92,10 +92,10 @@ class DispatchTests(TestCase):
         self.client.force_login(self.staff)
         self.assertContains(self.client.get(self.url), self.order.number)
 
-    def update(self, status):
+    def update(self, status, **extra):
         count = self.order.events.count()
         response = self.client.post(self.url, {
-            'status': status, '_save': 'Save',
+            'status': status, '_save': 'Save', **extra,
             'events-TOTAL_FORMS': count, 'events-INITIAL_FORMS': count,
             'events-MIN_NUM_FORMS': 0, 'events-MAX_NUM_FORMS': 0,
             **{f'events-{n}-id': event.pk for n, event in enumerate(self.order.events.all())},
@@ -108,7 +108,12 @@ class DispatchTests(TestCase):
         self.assertEqual(self.update(Status.DELIVERED).status_code, 200)
         self.assertEqual(self.order.status, Status.RECEIVED)
         for i, status in enumerate(STAGES[1:], 1):
-            self.assertEqual(self.update(status).status_code, 302)
+            extra = {}
+            if status == Status.DELIVERED:
+                self.assertContains(self.update(status), 'Enter the recipient')
+                self.assertEqual(self.order.status, Status.IN_TRANSIT)
+                extra = dict(recipient='Sample Receiver', received_by='reception', handover='on')
+            self.assertEqual(self.update(status, **extra).status_code, 302)
             public = self.track(self.order.number).json()
             self.assertEqual(public['currentStep'], i)
             self.assertEqual(public['status'], status.label)

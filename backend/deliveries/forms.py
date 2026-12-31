@@ -2,7 +2,7 @@ import re
 
 from django import forms
 
-from .models import Delivery, Rider
+from .models import Delivery, Rider, StatusEvent
 
 
 class BookingForm(forms.ModelForm):
@@ -42,3 +42,25 @@ class RiderForm(forms.ModelForm):
 
     def clean_plate(self):
         return ' '.join(self.cleaned_data['plate'].upper().split())
+
+
+class HandoverForm(forms.Form):
+    recipient = forms.CharField(label='Name of person receiving the parcel', max_length=100,
+                                error_messages={'required': 'Enter the recipient’s name.'})
+    received_by = forms.ChoiceField(label='Received by', choices=StatusEvent.ReceivedBy.choices,
+                                    error_messages={'required': 'Choose who received the parcel.'})
+    handover = forms.ChoiceField(choices=[('yes', 'Confirmed')],
+                                 error_messages={'required': 'Confirm the handover.'})
+
+    def clean_recipient(self):
+        name = ' '.join(self.cleaned_data['recipient'].split())
+        if not any(char.isalpha() for char in name):
+            raise forms.ValidationError('Enter a name containing at least one letter.')
+        return name
+
+    def proof(self, user):
+        return {
+            'recipient': self.cleaned_data['recipient'],
+            'received_by': self.cleaned_data['received_by'],
+            'recorded_by': user.get_full_name().strip() or user.get_username(),
+        }

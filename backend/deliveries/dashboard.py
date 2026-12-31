@@ -18,7 +18,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import riders
 from .models import Delivery, Rider, SERVICES, STAGES, Status, StatusEvent
-from .views import create_booking, error, parse_request
+from .views import create_booking, error, parse_request, save_transition
 
 IN_PROGRESS = STAGES[1:-1]
 ROW_FIELDS = ('id', 'number', 'name', 'phone', 'pickup', 'destination', 'type',
@@ -84,19 +84,48 @@ def event_info(event):
     }
 
 
+def receipt(event):
+    return {
+        'recipient': event.recipient, 'role': event.get_received_by_display(),
+        'recordedBy': event.recorded_by, 'time': event.recorded_at,
+    }
+
+
+def proof_list(data, days, today):
+    records = StatusEvent.objects.filter(status=Status.DELIVERED).exclude(recipient='')
+    term = data.get('q', '').strip()[:100]
+    if term:
+        records = records.filter(Q(recipient__icontains=term) | Q(recorded_by__icontains=term)
+                                 | Q(delivery__number__icontains=term)
+                                 | Q(delivery__destination__icontains=term))
+    if days:
+        records = records.filter(recorded_at__date__gte=today - timedelta(days=days - 1))
+    pages = Paginator(records.select_related('delivery').order_by('-recorded_at', '-pk'), 12)
+    page = pages.get_page(data.get('page', '1'))
+    return {
+        'rows': [{**receipt(e), 'id': e.delivery_id, 'number': e.delivery.number,
+                  'destination': e.delivery.destination, 'type': e.delivery.type} for e in page],
+        'page': page.number, 'pages': pages.num_pages, 'total': pages.count,
+        'first': page.start_index(), 'last': page.end_index(),
+    }
+
+
 def detail(order, user):
+    events = list(order.events.select_related('actor'))
     result = {
         **{field: getattr(order, field) for field in ROW_FIELDS},
+        'assignmentVersion': order.assignment_version,
         'notes': order.notes,
         'package': order.package,
         'next': order.allowed_next(),
-        'events': [event_info(e) for e in order.events.select_related('actor')],
+        'events': [event_info(e) for e in events],
+        'proof': next((receipt(e) for e in events if e.status == Status.DELIVERED
+                       and e.recipient), None),
     }
 
     if riders.rider_permissions(user)['seeRiders']:
         result.update(
             rider=riders.rider_data(order.rider) if order.rider_id else None,
-            assignmentVersion=order.assignment_version,
             assignments=[{
                 'rider': event.rider.name if event.rider else None,
                 'time': event.recorded_at,
@@ -172,6 +201,8 @@ def workspace(request):
             orders = orders.filter(status__in=riders.OPEN)
         result['riderOptions'] = list(Rider.objects.values('id', 'name', 'plate'))
     days = {'1': 1, '7': 7, '30': 30}.get(data.get('days'))
+    if section == 'proof':
+        return JsonResponse({**result, **proof_list(data, days, today)})
     if section == 'analytics':
         days = days or 7
         period = orders.filter(created_at__date__gte=today - timedelta(days=days - 1))
@@ -234,9 +265,12 @@ def change_status(request, pk):
                      delivery=detail(order, request.user))
     if data.get('status') not in order.allowed_next():
         return error('That change is not available at this stage.')
-    order.status = data['status']
-    order.save(update_fields=['status', 'updated_at'])
-    order.events.create(status=order.status, actor=request.user)
+    if data['status'] == Status.DELIVERED and data.get('version') != str(order.assignment_version):
+        return error('Review the current rider assignment before confirming handover.', 409,
+                     delivery=detail(order, request.user))
+    invalid = save_transition(order, data, request.user)
+    if invalid is not None:
+        return invalid
     return JsonResponse(detail(order, request.user))
 
 

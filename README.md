@@ -50,12 +50,19 @@ Superusers already have full access. For other staff, use Django admin to grant 
 
 ## Rider login and dashboard
 
-With the server stopped, back up the database before updating. Running the launcher applies migration 0003, keeping all rider profiles and assignments. Logins are opt-in for each profile.
+With the server stopped, back up the database before updating. Running the launcher applies all pending migrations, keeping all rider profiles and assignments. Logins are opt-in for each profile.
 
 1. With the owner account, open **Dashboard → Riders → Login access**. Pick a unique username and a temporary password. Share those details privately. For delegated account management, a staff account needs **View delivery**, **View rider** and **Can manage rider login access**.
 2. Open [Rider login](http://127.0.0.1:8000/rider/) through the website footer. Use a private window or separate browser profile to test while signed into dispatch. Both dashboards share the Django session within a browser profile. The first login requires a password change. Use the same login access panel to reset or disable credentials. Going off duty preserves access to assigned jobs.
 3. Riders can open assigned jobs, call customers and launch Google Maps for either address. Opening a map sends that address to Google. Riders confirm each step in order. Only dispatch can cancel or reassign work. Updates reach the same delivery record used for tracking. The dashboard refreshes every 30 seconds while visible and when returning to the tab. History keeps the last 30 closed jobs without customer contact details.
 4. The launcher listens only on this computer. A rider on a separate phone needs a deployed HTTPS site and its address. Keep the local development server private.
+
+## Proof of delivery
+
+1. Once a parcel is **Out for delivery**, the assigned rider can choose **Mark as delivered**. Select who accepted it, enter their name, confirm the handover and choose **Save proof**. Dispatch and Django admin also require these details when completing a delivery.
+2. Open **Dashboard → Proof of delivery** to find a receipt by tracking number, recipient, location or the person who recorded it. Filter by handover date, open the receipt and choose **Print receipt** to print or save a PDF.
+
+The receipt records the signed-in user's confirmation and the server time when saved. It does not collect a recipient signature or independently verify identity. Public tracking and rider history omit recipient details. Migration 0004 preserves earlier deliveries without creating receipts for them.
 
 ## Storage and deployment
 

@@ -18,7 +18,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from .dashboard import staff_api
 from .models import Delivery, Rider, RiderAccount, Status, STAGES
 from .riders import OPEN, rider_permissions
-from .views import error, parse_request
+from .views import error, parse_request, save_transition
 
 User = get_user_model()
 
@@ -209,7 +209,7 @@ def advance(request, account, pk):
         return error('This job changed. Review the latest assignments.', 409)
     if data.get('status') != order.allowed_next()[0]:
         return error('Only the next delivery step is available.')
-    order.status = data['status']
-    order.save(update_fields=['status', 'updated_at'])
-    order.events.create(status=order.status, actor=request.user)
+    invalid = save_transition(order, data, request.user)
+    if invalid is not None:
+        return invalid
     return JsonResponse({'status': order.status, 'number': order.number})

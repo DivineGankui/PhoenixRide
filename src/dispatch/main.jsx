@@ -1,7 +1,9 @@
+import { ProofLibrary } from '../proof/Receipts.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
+  FileCheck2,
   Motorbike,
   Package,
   ChartColumn,
@@ -33,6 +35,7 @@ const sections = {
   overview: ['Dashboard', LayoutDashboard],
   deliveries: ['Deliveries', Package],
   riders: ['Riders', Motorbike],
+  proof: ['Proof of delivery', FileCheck2],
   activity: ['Activity log', History],
   analytics: ['Analytics', ChartColumn],
 }
@@ -299,7 +302,7 @@ function Dashboard() {
   useEffect(() => {
     if (draft === query.q || query.section === 'riders') return
     const timer = setTimeout(() => {
-      if (query.section === 'activity' || query.section === 'deliveries') filter({ q: draft })
+      if (['activity', 'deliveries', 'proof'].includes(query.section)) filter({ q: draft })
       else navigate('deliveries', { q: draft })
     }, 350)
     return () => clearTimeout(timer)
@@ -354,6 +357,7 @@ function Dashboard() {
     )
   const { section, days, status, service, rider } = query
   const fleet = section === 'riders'
+  const proof = section === 'proof'
   const overview = section === 'overview'
   const activity = section === 'activity'
   const report = section === 'analytics'
@@ -398,18 +402,22 @@ function Dashboard() {
             <input
               ref={search}
               maxLength={100}
-              placeholder={fleet ? 'Search riders…' : 'Search deliveries…'}
+              placeholder={
+                proof ? 'Search receipts…' : fleet ? 'Search riders…' : 'Search deliveries…'
+              }
               aria-label={
-                fleet
-                  ? 'Search rider name, phone, area or vehicle'
-                  : 'Search tracking number, customer, phone or address'
+                proof
+                  ? 'Search recipient, tracking number, staff or location'
+                  : fleet
+                    ? 'Search rider name, phone, area or vehicle'
+                    : 'Search tracking number, customer, phone or address'
               }
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setDraft('')
                 if (!fleet && e.key === 'Enter') {
-                  if (activity || section === 'deliveries') filter({ q: draft })
+                  if (activity || proof || section === 'deliveries') filter({ q: draft })
                   else navigate('deliveries', { q: draft })
                 }
               }}
@@ -443,7 +451,7 @@ function Dashboard() {
             <div className="tools">
               <h2 className="mobile">{title}</h2>
               {!report && <SlidersHorizontal size={19} />}
-              {!activity && !report && (
+              {!activity && !report && !proof && (
                 <>
                   <Select
                     label="Status"
@@ -486,7 +494,7 @@ function Dashboard() {
                 </>
               )}
               <Select
-                label={activity ? 'Event date' : 'Booking date'}
+                label={proof ? 'Handover date' : activity ? 'Event date' : 'Booking date'}
                 value={days}
                 options={{
                   ...(!report && { '': 'All dates' }),
@@ -523,7 +531,15 @@ function Dashboard() {
                   <Metrics data={data} openList={openList} reduced={motion.reduced} />
                 </>
               )}
-              {fleet ? (
+              {proof ? (
+                <ProofLibrary
+                  data={data}
+                  filtered={filters}
+                  open={setPanel}
+                  reset={() => navigate('proof')}
+                  onPage={(page) => filter({ page })}
+                />
+              ) : fleet ? (
                 <Riders
                   data={data}
                   search={draft}

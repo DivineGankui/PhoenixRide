@@ -1,3 +1,5 @@
+import Handover from '../proof/Handover.jsx'
+import { Receipt } from '../proof/Receipts.jsx'
 import { useState, useEffect, useRef } from 'react'
 import {
   Check,
@@ -222,6 +224,34 @@ export function Details({ id, data, close, refreshed }) {
       setBusy(false)
     }
   }
+  if (choice === 'delivered')
+    return (
+      <Handover
+        order={order}
+        close={close}
+        back={() => setChoice('')}
+        submit={async (proof) => {
+          try {
+            const fresh = await request('delivery/' + id + '/status/', {
+              ...proof,
+              status: 'delivered',
+              expected: order.status,
+              version: String(order.assignmentVersion),
+            })
+            setOrder(fresh)
+            setError('')
+            setSaved('Proof saved · Delivered')
+          } catch (err) {
+            if (!err.delivery) throw err
+            setOrder(err.delivery)
+            setError(err.message)
+            setSaved('')
+          }
+          setChoice('')
+          refreshed()
+        }}
+      />
+    )
   if (assigning)
     return (
       <AssignmentPanel
@@ -265,6 +295,7 @@ export function Details({ id, data, close, refreshed }) {
           <div className="drawer-scroll">
             <Badge status={order.status} labels={data.labels} />
             <TrackingNumber number={order.number} />
+            <Receipt order={order} />
             <div className="person">
               <span className="initials">{initials(order.name)}</span>
               <div>

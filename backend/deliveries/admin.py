@@ -2,6 +2,7 @@ from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
 
+from .forms import HandoverForm
 from .models import Delivery, Status, StatusEvent
 
 admin.site.site_header = 'PhoenixRide Dispatch'
@@ -10,6 +11,24 @@ admin.site.index_title = 'Manage deliveries'
 
 
 class DispatchForm(forms.ModelForm):
+    recipient = forms.CharField(required=False, max_length=100, label='Recipient name')
+    received_by = forms.ChoiceField(required=False, label='Received by',
+                                    choices=[('', 'Select recipient type'), *StatusEvent.ReceivedBy.choices])
+    handover = forms.BooleanField(required=False, label='I confirm the parcel was handed over.')
+
+    def clean(self):
+        values = super().clean()
+        if values.get('status') == Status.DELIVERED and self.instance.status != Status.DELIVERED:
+            self.handover_form = HandoverForm({
+                'recipient': values.get('recipient', ''),
+                'received_by': values.get('received_by', ''),
+                'handover': 'yes' if values.get('handover') else '',
+            })
+            if not self.handover_form.is_valid():
+                for field, messages in self.handover_form.errors.items():
+                    self.add_error(field, messages)
+        return values
+
     class Meta:
         model = Delivery
         fields = ['status']
@@ -30,7 +49,7 @@ class EventInline(admin.TabularInline):
     extra = 0
     can_delete = False
     verbose_name_plural = 'Status history'
-    readonly_fields = ('status', 'recorded_at', 'actor')
+    readonly_fields = ('status', 'recorded_at', 'actor', 'recipient', 'received_by')
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -60,6 +79,14 @@ class DeliveryAdmin(admin.ModelAdmin):
     )
     inlines = [EventInline]
 
+    def get_fieldsets(self, request, obj=None):
+        if obj and obj.status == Status.IN_TRANSIT and self.has_change_permission(request, obj):
+            return self.fieldsets + (('Proof of delivery', {
+                'description': 'Complete these fields only when marking a parcel delivered.',
+                'fields': ('recipient', 'received_by', 'handover'),
+            }),)
+        return self.fieldsets
+
     @admin.display(description='Status', ordering='status')
     def stage(self, obj):
         color = {Status.CANCELLED: '#a32936', Status.DELIVERED: '#10754d',
@@ -79,4 +106,5 @@ class DeliveryAdmin(admin.ModelAdmin):
         # Django wraps this change form and its log entries in a transaction.
         if 'status' in form.changed_data:
             super().save_model(request, obj, form, change)
-            obj.events.create(status=obj.status, actor=request.user)
+            proof = form.handover_form.proof(request.user) if obj.status == Status.DELIVERED else {}
+            obj.events.create(status=obj.status, actor=request.user, **proof)

@@ -77,6 +77,15 @@ class Delivery(models.Model):
 
 
 class StatusEvent(models.Model):
+    class ReceivedBy(models.TextChoices):
+        RECIPIENT = 'recipient', 'Intended recipient'
+        REPRESENTATIVE = 'representative', 'Authorised person'
+        RECEPTION = 'reception', 'Reception or security'
+
+    # Only populated on new, confirmed handovers. Older events have no proof.
+    recipient = models.CharField(max_length=100, blank=True, editable=False)
+    received_by = models.CharField(max_length=16, choices=ReceivedBy, blank=True, editable=False)
+    recorded_by = models.CharField(max_length=320, blank=True, editable=False)
     delivery = models.ForeignKey(Delivery, on_delete=models.CASCADE, related_name='events')
     status = models.CharField(max_length=16, choices=Status)
     recorded_at = models.DateTimeField(auto_now_add=True)
