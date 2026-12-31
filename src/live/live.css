@@ -1,0 +1,311 @@
+/* Customer delivery map */
+.gps-card,
+.gps-opt,
+.gps-share-bar {
+  font:
+    500 14px/1.5 Inter,
+    sans-serif;
+  color: #162338;
+  animation: gps-enter 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.gps-card {
+  background: white;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid #e6eaf0;
+}
+.sheet .gps-card {
+  border: 1px solid #e3e9ef;
+  margin-bottom: 14px;
+  border-radius: 17px;
+}
+.gps-info,
+.gps-title,
+.gps-title span,
+.gps-meta,
+.gps-meta span,
+.gps-share-bar,
+.gps-share-bar button,
+.gps-opt button,
+.gps-fault {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gps-info {
+  padding: 19px 17px;
+  background: linear-gradient(115deg, #fff7ee, #fcfdff);
+  gap: 13px;
+}
+.gps-info > div,
+.gps-share-bar > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gps-info strong,
+.gps-share-bar strong,
+.gps-title strong {
+  font:
+    800 16px/1.3 Manrope,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.gps-info div span,
+.gps-share-bar div span,
+.gps-opt span {
+  display: block;
+  margin-top: 3px;
+  color: #526177;
+  font-size: 12px;
+}
+.gps-icon,
+.gps-tools button,
+.gps-info button,
+.gps-bike {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  width: 40px;
+  background: white;
+  border-radius: 12px;
+  box-shadow:
+    0 2px 10px #112c4717,
+    0 1px 3px #112c4714;
+  color: #c13a08;
+}
+.gps-info a {
+  color: #b23a0b;
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.gps-title,
+.gps-meta {
+  justify-content: space-between;
+  padding: 13px 16px;
+  flex-wrap: wrap;
+}
+.gps-title span {
+  color: #006948;
+  background: #e4f9f0;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.gps-title i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #049565;
+  animation: gps-ping 2s infinite;
+}
+.gps-stage,
+.gps-loading {
+  position: relative;
+  isolation: isolate;
+  height: clamp(240px, 36vh, 355px);
+  background-color: #e5ebe9;
+  background-image:
+    linear-gradient(90deg, #fff6 1px, transparent 1px), linear-gradient(#fff6 1px, transparent 1px);
+  background-size: 32px 32px;
+  animation: gps-enter 0.45s ease-out;
+}
+.gps-loading {
+  display: grid;
+  place-items: center;
+}
+.gps-stage .gps-map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: transparent;
+}
+.gps-map .leaflet-control-attribution {
+  font:
+    11px/1.55 Inter,
+    sans-serif;
+  background: #fffffff0;
+  padding-inline: 5px;
+}
+.gps-map .leaflet-control-attribution a {
+  color: #214461;
+  text-decoration: underline;
+}
+.gps-stage .gps-map .leaflet-tile {
+  max-width: none;
+}
+.gps-stage .gps-map img.leaflet-tile:not(.leaflet-tile-loaded) {
+  visibility: hidden;
+}
+.gps-map .gps-bike {
+  background: #e94b0e;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  color: white;
+  width: 46px;
+  height: 46px;
+  box-shadow: 0 4px 15px #50271250;
+  animation: gps-enter 0.4s ease-out;
+}
+.gps-bike::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 2px solid #ff651e;
+  animation: gps-radar 2.4s ease-out infinite;
+}
+.gps-tools {
+  position: absolute;
+  right: 11px;
+  top: 12px;
+  display: grid;
+  gap: 5px;
+}
+.gps-tools button {
+  color: #203149;
+}
+.gps-tools svg {
+  width: 19px;
+}
+.gps-tools button:last-child {
+  margin-top: 6px;
+}
+.gps-tools button[aria-pressed='true'] {
+  background: #132640;
+  color: #fff;
+}
+.gps-tools button:hover,
+.gps-info button:hover {
+  color: #d04410;
+  background: #fff3e9;
+  transform: translateY(-1px);
+}
+.gps-meta {
+  color: #495970;
+  font-size: 12px;
+  font-weight: 600;
+}
+.gps-meta svg {
+  color: #bd420f;
+}
+.gps-fault {
+  position: absolute;
+  bottom: 26px;
+  left: 12px;
+  background: #11243de8;
+  color: white;
+  font-size: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+/* Rider consent and active sharing */
+.gps-opt {
+  margin-top: 15px;
+  border-radius: 13px;
+  padding: 12px;
+  background: #f6f8fb;
+}
+.gps-opt span {
+  margin-top: 7px;
+}
+.gps-opt span[role='alert'] {
+  color: #aa2d20;
+}
+.gps-opt button,
+.gps-share-bar button {
+  border: 1px solid #f6d1bb;
+  border-radius: 10px;
+  padding: 9px 14px;
+  min-height: 42px;
+  background: #fff;
+  color: #b53909;
+  font-weight: 700;
+  justify-content: center;
+  transition:
+    color 0.24s,
+    background-color 0.24s,
+    transform 0.24s;
+}
+.gps-opt button {
+  width: 100%;
+}
+.gps-opt button:hover:enabled,
+.gps-share-bar button:hover {
+  background: #be3909;
+  color: white;
+  transform: translateY(-1px);
+}
+.gps-share-bar {
+  background: linear-gradient(112deg, #122138, #1b3753);
+  color: white;
+  gap: 14px;
+  padding: 17px;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+.gps-share-bar div span {
+  color: #d6e1f1;
+}
+.gps-share-bar .gps-icon {
+  background: #284b55;
+  color: #86f1ca;
+  animation: gps-ping 2s infinite;
+}
+@media (max-width: 420px) {
+  .gps-share-bar {
+    padding: 13px;
+    gap: 9px;
+  }
+  .gps-share-bar .gps-icon {
+    display: none;
+  }
+  .gps-info {
+    gap: 9px;
+    padding: 15px 11px;
+  }
+  .gps-title,
+  .gps-meta {
+    padding: 11px 12px;
+  }
+}
+@keyframes gps-enter {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+@keyframes gps-radar {
+  from {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes gps-ping {
+  0% {
+    box-shadow: 0 0 0 0 #1bbc854d;
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 7px #1bbc8500;
+  }
+}
+.reduce-motion
+  :is(.gps-share-bar, .gps-opt, .gps-card, .gps-card *, .gps-share-bar *, .gps-bike::before) {
+  animation: none !important;
+  transition: none !important;
+}

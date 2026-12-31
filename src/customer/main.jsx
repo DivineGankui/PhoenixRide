@@ -29,6 +29,7 @@ import {
 import { useMotion } from '../useMotion.js'
 import { money } from '../pricing/Fare.jsx'
 import { initials } from '../dispatch/api.js'
+import LiveTracking from '../live/LiveTracking.jsx'
 import { CustomerPayment, states } from '../payments/Payment.jsx'
 import '../styles/base.css'
 import './customer.css'
@@ -192,7 +193,7 @@ function Tag({ state, children }) {
   )
 }
 
-function Delivery({ order }) {
+function Delivery({ order, reduced }) {
   const p = order.payment
   return (
     <>
@@ -201,6 +202,9 @@ function Delivery({ order }) {
         <strong>{order.type}</strong>
       </div>
       <CopyCode value={order.number} title="tracking number" />
+      {!['delivered', 'cancelled'].includes(order.status) && (
+        <LiveTracking key={order.number} number={order.number} reduced={reduced} />
+      )}
       <div className="stops">
         <div>
           <CircleDot />
@@ -661,7 +665,11 @@ function Dashboard() {
               error={logoutError}
             />
           ) : (
-            <Delivery order={panel} />
+            <Delivery
+              order={data?.rows.find((row) => row.number === panel.number) ||
+                (data?.featured?.number === panel.number ? data.featured : panel)}
+              reduced={motion.reduced}
+            />
           )}
         </Drawer>
       )}

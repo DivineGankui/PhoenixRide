@@ -1,3 +1,4 @@
+import { useSharing, ShareJob, SharingBar } from '../live/Sharing.jsx'
 import { Summary } from '../payments/Payment.jsx'
 import Inbox from '../notifications/Inbox.jsx'
 import Handover from '../proof/Handover.jsx'
@@ -230,7 +231,7 @@ function Stops({ job, links = false }) {
   )
 }
 
-function JobCard({ job, data, open, index }) {
+function JobCard({ job, data, open, index, sharing }) {
   return (
     <article className="surface job" style={{ '--delay': Math.min(index, 6) * 55 + 'ms' }}>
       <div className="job-head">
@@ -240,6 +241,7 @@ function JobCard({ job, data, open, index }) {
       <small className="waybill">{job.number}</small>
       <Summary payment={job.payment} />
       <Stops job={job} />
+      <ShareJob job={job} sharing={sharing} onDuty={data.profile.onDuty} />
       <div className="job-buttons">
         <button className="outline" onClick={() => open(false)}>
           Details
@@ -363,6 +365,7 @@ function JobDialog({ job, data, review, close, done }) {
 function Portal() {
   const motion = useMotion()
   const [data, setData] = useState(null)
+  const sharing = useSharing(data)
   const [loading, setLoading] = useState(false)
   const [history, setHistory] = useState(false)
   const [query, search] = useState('')
@@ -476,6 +479,7 @@ function Portal() {
       <main>
         {error && <p role="alert">{error}</p>}
         <Overview data={data} />
+        <SharingBar sharing={sharing} />
         <div className="job-toolbar">
           <h2>
             {history ? 'Recent history' : 'My deliveries'} <span>{visible.length}</span>
@@ -550,6 +554,7 @@ function Portal() {
           <section className="jobs">
             {visible.map((row, i) => (
               <JobCard
+                sharing={sharing}
                 key={row.number + row.status}
                 job={row}
                 data={data}

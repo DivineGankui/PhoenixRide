@@ -1,3 +1,4 @@
+import LiveTracking from '../live/LiveTracking.jsx'
 import { CustomerPayment, returningBooking } from '../payments/Payment.jsx'
 import TrackingNotice from '../notifications/TrackingNotice.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -158,8 +159,8 @@ export default function Tracking({ reduced, selection }) {
           <div className="eyebrow">Delivery updates</div>
           <h2 id="tracking-title">Track your delivery</h2>
           <p>
-            Enter the tracking number from your booking receipt. We’ll show the latest update from
-            our team.
+            Enter the tracking number from your booking receipt. See your progress and follow your rider
+            on the map once they start sharing.
           </p>
           <form
             onSubmit={(event) => {
@@ -210,7 +211,7 @@ export default function Tracking({ reduced, selection }) {
           )}
           <p className="tracking-help">
             {result && !result.final ? (
-              'Updates every 30 seconds.'
+              'Status updates every 30 seconds. The live map checks every 6 seconds.'
             ) : (
               <>
                 Lost your number? <a href="#contact">Contact PhoenixRide</a>.
@@ -219,10 +220,14 @@ export default function Tracking({ reduced, selection }) {
           </p>
         </div>
         <div className="route-panel" data-reveal>
-          <div className="route-illustration">
-            <Route step={result?.currentStep} reduced={reduced} />
-            <span className="route-label">Progress illustration · No GPS</span>
-          </div>
+          {result && !result.final ? (
+            <LiveTracking key={result.number} number={result.number} reduced={reduced} publicPage />
+          ) : (
+            <div className="route-illustration">
+              <Route step={result?.currentStep} reduced={reduced} />
+              <span className="route-label">Delivery progress</span>
+            </div>
+          )}
           <div className="route-status" aria-live="polite" aria-atomic="true" aria-busy={busy}>
             <div key={result?.status}>
               <Shipment result={result} message={message} busy={busy} />

@@ -87,8 +87,12 @@ def home(request):
 
 @never_cache
 @require_POST
+@transaction.atomic
 def sign_out(request):
-    if current_account(request.user):
+    from .location import clear_share
+    account = current_account(request.user)
+    if account:
+        clear_share(account.rider_id)
         logout(request)
     return redirect('rider-login')
 

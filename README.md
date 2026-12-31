@@ -10,7 +10,7 @@ From the project folder containing package.json, use PowerShell with Node.js 22.
 py run_local.py
 ```
 
-The launcher creates an isolated Python environment, installs Django, installs the locked npm dependencies if Vite is missing, builds React and applies database migrations. Create your administrator account at the first prompt. Password characters stay hidden. Use the same start command on later visits. Stop with Ctrl+C.
+The launcher creates an isolated Python environment, installs Django, installs the locked npm dependencies if Vite or Leaflet is missing, builds React and applies database migrations. Create your administrator account at the first prompt. Password characters stay hidden. Use the same start command on later visits. Stop with Ctrl+C.
 
 - [Customer website](http://127.0.0.1:8000/)
 - [Book a delivery](http://127.0.0.1:8000/#delivery)
@@ -41,12 +41,24 @@ Each row uses separate session and CSRF cookies. Sign out of each row separately
 - Migration 0008 keeps earlier bookings unassigned. To link an older or guest delivery, the customer provides the tracking number and the code under **My account**. Dispatch opens that delivery under **Deliveries → Link a customer account**, calls the original booking number and verifies the request before entering the code and confirming. This requires permission to change deliveries. Each booking can be linked once. No other bookings with the same phone number are included.
 - Customers must sign in to see payment information for linked bookings. Guest payment lookup still uses the original booking session or tracking number and phone. Bookings from before the payments upgrade have no payment record.
 
+## Live rider tracking
+
+1. Create a delivery on the website as a signed-in customer. Assign it to an on-duty rider. After confirmation and pickup, the rider can share during **Picked up** or **Out for delivery**.
+2. While stationary, open the [rider dashboard](http://127.0.0.1:8000/rider/), choose **Share live location** on that job and allow location access. Only one delivery per rider can receive updates at a time. Sharing is optional and starts again only with a new tap after the page reloads.
+3. Open **Track latest** or the delivery row in the [customer dashboard](http://127.0.0.1:8000/customer/). The homepage tracker also shows the map to the owner. For new guest bookings use the original booking session (last ten guest bookings). A guest payment lookup does not unlock GPS. Ask dispatch to verify and link older bookings to a customer account.
+4. Keep the rider page visible. For a local test, use two windows side by side. Allow device location in the operating system too. The rider page requests a fresh reading roughly every ten seconds. The visible map checks every six seconds. The circle shows reported accuracy. Drag to explore and press the crosshair to follow again.
+5. Use **Stop** to end sharing. Reassignment, cancellation, delivery, rider logout or going off duty also end access. The map clears on the next check. Lost connectivity, a locked screen or browser suspension can interrupt updates. A position expires after 60 seconds at most. Reopen the rider page and restart sharing if needed.
+
+The local launcher listens only on the computer's loopback interface. For real phones, use a properly deployed HTTPS site with a shared backend. The local Django process keeps the latest point in its memory cache. No travel history is written to SQLite. For multiple workers use a private shared expiring cache and serialize updates per rider across workers.
+
+Leaflet loads the visible map area from [OpenStreetMap](https://www.openstreetmap.org/copyright) over the internet. This reveals the approximate viewed area and viewer IP to the tile service. PhoenixRide sends no booking numbers or customer details to it. Review the [tile policy](https://operations.osmfoundation.org/policies/tiles/) and provision an appropriate tile provider before scaling up.
+
 ## Booking and dispatch
 
 1. Enter the pickup, destination, service, name and phone. Review before submitting. The server validates the details, saves the request and returns a random tracking number. Keep the receipt number. No email or SMS is sent.
 2. Sign into the delivery dashboard with your existing Django staff account, open Deliveries, search by tracking number, customer, phone or location, and open the request. Contact the customer about the price and pickup time.
 3. Save each change as it happens. The sequence is Request received, Confirmed, Picked up, Out for delivery and Delivered. Cancellation is possible before delivery. Both cancellation and delivery are final. The history records the staff account and time.
-4. Enter the number in Track Delivery or use the receipt link. The visible tracker refreshes every 30 seconds until a final stage. The illustration represents status and does not use GPS. The public lookup omits addresses, names, phone numbers, parcel contents and notes. The contact form remains an email composer.
+4. Enter the number in Track Delivery or use the receipt link. The visible tracker refreshes every 30 seconds until a final stage. The live map appears during eligible deliveries for the booking owner. A tracking number alone shows milestones only. The public lookup omits addresses, names, phone numbers, parcel contents and notes. The contact form remains an email composer.
 
 Use a separate staff account for each dispatcher. Grant staff status and the view permission for Delivery. Grant change for status updates and add for creating bookings. The dashboard and Django admin share one session. Signing out ends both. Reserve superuser access for the owner. To reset an administrator password locally, run the following from the project folder, replacing USERNAME.
 

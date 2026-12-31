@@ -121,6 +121,9 @@ def assign(request, pk, detail):
         if data.get('revision') != str(rider.revision):
             return error('The rider profile changed. Review the updated details.', 409)
     if order.rider_id != (rider.pk if rider else None):
+        if order.rider_id:
+            from .location import clear_share
+            clear_share(order.rider_id, order.pk)
         order.rider = rider
         order.assignment_version += 1
         # Assignment is internal. Leave customer-visible milestones and timestamps alone.

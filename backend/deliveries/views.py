@@ -117,6 +117,9 @@ def create_booking(request, actor=None):
                                amount=Decimal(fare['total']) if fare['total'] else None)
         if not actor:
             grant(request, order)
+            if not owner:
+                # Only the initial guest booking grants GPS access, never a payment lookup.
+                request.session['live_bookings'] = [*request.session.get('live_bookings', [])[-9:], order.pk]
         order.record_status(actor)
     return JsonResponse({'number': order.number, 'fare': order.fare,
                          'payment': payment_data(order)}, status=201)

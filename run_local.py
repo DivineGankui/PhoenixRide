@@ -30,7 +30,7 @@ def main():
         venv.create(ENV, with_pip=True)
     run(PYTHON, '-m', 'pip', 'install', '--disable-pip-version-check',
         '-r', 'backend/requirements.txt')
-    if not (ROOT / 'node_modules' / 'vite').exists():
+    if any(not (ROOT / 'node_modules' / name).exists() for name in ('vite', 'leaflet')):
         run(npm, 'ci')
     run(npm, 'run', 'build')
     run(PYTHON, MANAGE, 'migrate', '--noinput')

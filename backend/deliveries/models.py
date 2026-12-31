@@ -86,6 +86,9 @@ class Delivery(models.Model):
 
     def record_status(self, actor, **proof):
         """Called in the same transaction as the booking or status update."""
+        if self.rider_id and self.status in (Status.CANCELLED, Status.DELIVERED):
+            from .location import clear_share
+            clear_share(self.rider_id, self.pk)
         self.events.create(status=self.status, actor=actor, **proof)
         if self.status in (Status.RECEIVED, Status.DELIVERED, Status.CANCELLED):
             Notification.objects.create(delivery=self, kind=self.status)
