@@ -28,10 +28,11 @@
     @media(max-width:760px){body{grid-template-columns:1fr}.photo{display:none}}
     @media(prefers-reduced-motion:reduce){form{animation:none}*{transition:none}}
   </style>
+  {% include "deliveries/auth_token.html" %}
 </head>
 <body>
   <main>
-    <form method="post">
+    <form method="post" data-auth-form>
       {% csrf_token %}
       <a href="/" class="brand"><img src="/images/phoenixride-logo.png" alt="">Phoenix<span>Ride</span></a>
       <h1>Staff sign in</h1>

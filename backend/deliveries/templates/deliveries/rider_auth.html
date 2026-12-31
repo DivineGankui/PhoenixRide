@@ -41,6 +41,7 @@
     @media(max-width:760px){body{grid-template-columns:1fr}aside{display:none}main{padding:32px 7%}.brand{margin-bottom:36px}}
     @media(prefers-reduced-motion:reduce){*,aside:before{animation:none!important;transition:none!important}}
   </style>
+  {% if not changing %}{% include "deliveries/auth_token.html" %}{% endif %}
 </head>
 <body>
   <main>
@@ -54,7 +55,7 @@
         <h1>Welcome back</h1>
         <p>Sign in to see your assigned deliveries.</p>
       {% endif %}
-      <form method="post">
+      <form method="post" data-auth-form>
         {% csrf_token %}
         {{ form.non_field_errors }}
         {% for field in form %}

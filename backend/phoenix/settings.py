@@ -18,6 +18,7 @@ DEBUG = True
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 SESSION_COOKIE_NAME = 'phoenixride_session'
 CSRF_COOKIE_NAME = 'phoenixride_csrf'
+CSRF_FAILURE_VIEW = 'deliveries.csrf.rejected'
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 
 INSTALLED_APPS = [

@@ -1,0 +1,5 @@
+{% extends "admin/login.html" %}
+{% block extrahead %}
+  {{ block.super }}
+  {% include "deliveries/auth_token.html" %}
+{% endblock %}
