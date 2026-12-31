@@ -107,4 +107,4 @@ class DeliveryAdmin(admin.ModelAdmin):
         if 'status' in form.changed_data:
             super().save_model(request, obj, form, change)
             proof = form.handover_form.proof(request.user) if obj.status == Status.DELIVERED else {}
-            obj.events.create(status=obj.status, actor=request.user, **proof)
+            obj.record_status(request.user, **proof)

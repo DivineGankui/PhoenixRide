@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import TrackingNotice from '../notifications/TrackingNotice.jsx'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Search, MapPinned, CircleHelp, ScanLine, X } from 'lucide-react'
 import Route from './Route.jsx'
 import { post } from '../api.js'
@@ -79,9 +80,13 @@ export default function Tracking({ reduced, selection }) {
   const [query, setQuery] = useState(null)
   const [result, setResult] = useState(null)
   const [message, setMessage] = useState('')
+  const [notice, setNotice] = useState(null)
   const [busy, setBusy] = useState(false)
 
+  const dismissNotice = useCallback(() => setNotice(null), [])
+
   function edit(value) {
+    setNotice(null)
     setNumber(value)
     setMessage('')
     setQuery(null)
@@ -105,6 +110,7 @@ export default function Tracking({ reduced, selection }) {
   useEffect(() => {
     if (!query) return
     const controller = new AbortController()
+    let lastStatus
     let timer
     async function refresh(first = false) {
       if (!first && document.hidden) {
@@ -115,6 +121,8 @@ export default function Tracking({ reduced, selection }) {
         const order = await post('track', query, controller.signal)
         if (controller.signal.aborted) return
         setMessage('')
+        if (lastStatus && lastStatus !== order.status) setNotice(order)
+        lastStatus = order.status
         setResult(order)
         if (order.final) return
       } catch (err) {
@@ -135,6 +143,7 @@ export default function Tracking({ reduced, selection }) {
 
   return (
     <section id="tracking" className="section" aria-labelledby="tracking-title">
+      {notice && <TrackingNotice order={notice} dismiss={dismissNotice} />}
       <div className="wrap tracking-layout">
         <div data-reveal>
           <div className="eyebrow">Delivery updates</div>

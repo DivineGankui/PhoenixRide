@@ -1,0 +1,58 @@
+/* Customer milestone banner */
+.tracking-notice {
+  position: fixed;
+  z-index: 9;
+  right: clamp(12px, 3vw, 36px);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(338px, calc(100% - 25px));
+  border-radius: 18px;
+  background: #122035;
+  box-shadow: 0 12px 35px #0d1c3540;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+.tracking-notice a {
+  color: white;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  text-decoration: none;
+}
+.tracking-notice a span,
+.tracking-notice button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+.tracking-notice a span {
+  color: #ff955f;
+  background: #ffffff11;
+}
+.tracking-notice small {
+  display: block;
+  color: #cbd6e6;
+  font-size: 12px;
+}
+.tracking-notice strong {
+  font-size: 16px;
+}
+.tracking-notice button:hover {
+  background: #ffffff16;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tracking-notice {
+    animation: milestone-in 0.4s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+}
+@keyframes milestone-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}

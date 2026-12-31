@@ -81,7 +81,7 @@ def create_booking(request, actor=None):
     with transaction.atomic():
         order, created = Delivery.objects.get_or_create(request_id=key, defaults=form.cleaned_data)
         if created:
-            order.events.create(status=order.status, actor=actor)
+            order.record_status(actor)
         elif any(getattr(order, k) != v for k, v in form.cleaned_data.items()):
             return error('This request ID is already in use.', 409)
     return JsonResponse({'number': order.number}, status=201 if created else 200)
@@ -124,5 +124,5 @@ def save_transition(order, data, actor):
         proof = form.proof(actor)
     order.status = data['status']
     order.save(update_fields=['status', 'updated_at'])
-    order.events.create(status=order.status, actor=actor, **proof)
+    order.record_status(actor, **proof)
     return None

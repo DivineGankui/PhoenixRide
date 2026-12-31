@@ -4,7 +4,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponse, JsonResponse
 
 from .forms import RiderForm
-from .models import Delivery, Rider, Status, STAGES
+from .models import Delivery, Notification, Rider, Status, STAGES
 from .views import error, parse_request
 
 OPEN = STAGES[:-1]
@@ -126,4 +126,7 @@ def assign(request, pk, detail):
         # Assignment is internal. Leave customer-visible milestones and timestamps alone.
         order.save(update_fields=['rider', 'assignment_version'])
         order.assignments.create(rider=rider, actor=request.user)
+        if rider:
+            Notification.objects.create(delivery=order, rider=rider, kind='assigned',
+                                        version=order.assignment_version)
     return JsonResponse(detail(order, request.user))

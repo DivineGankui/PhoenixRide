@@ -70,6 +70,12 @@ class Delivery(models.Model):
     def __str__(self):
         return self.number
 
+    def record_status(self, actor, **proof):
+        """Called in the same transaction as the booking or status update."""
+        self.events.create(status=self.status, actor=actor, **proof)
+        if self.status in (Status.RECEIVED, Status.DELIVERED, Status.CANCELLED):
+            Notification.objects.create(delivery=self, kind=self.status)
+
     def allowed_next(self):
         if self.status in (Status.DELIVERED, Status.CANCELLED):
             return []
@@ -119,3 +125,20 @@ class RiderAccount(models.Model):
 
     class Meta:
         permissions = [('manage_rider_access', 'Can manage rider login access')]
+
+
+class Notification(models.Model):
+    """One shared event, with an independent read receipt for each account."""
+    delivery = models.ForeignKey(Delivery, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=16)
+    rider = models.ForeignKey(Rider, null=True, on_delete=models.CASCADE)
+    version = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    readers = models.ManyToManyField('auth.User', blank=True, related_name='+')
+
+    class Meta:
+        ordering = ['-pk']
+        constraints = [
+            models.UniqueConstraint(fields=['delivery', 'kind', 'version'],
+                                    name='unique_delivery_notification'),
+        ]

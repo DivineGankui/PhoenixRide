@@ -1,3 +1,4 @@
+import Inbox from '../notifications/Inbox.jsx'
 import Handover from '../proof/Handover.jsx'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -50,7 +51,7 @@ async function call(path, body, signal = AbortSignal.timeout(20000)) {
   return data
 }
 
-function TopBar({ data, history, move, motion, refresh, loading, onError }) {
+function TopBar({ data, history, move, motion, refresh, loading, onError, visit }) {
   const account = useRef(null)
   useEffect(() => {
     function hide(event) {
@@ -99,6 +100,7 @@ function TopBar({ data, history, move, motion, refresh, loading, onError }) {
         >
           <RefreshCw className={loading ? 'spin' : ''} />
         </button>
+        <Inbox api={call} stamp={data.now} visit={visit} rider />
         <details className="profile" ref={account}>
           <summary aria-label="Rider account">
             <span className="initials">{initials(data.profile.name)}</span>
@@ -380,6 +382,7 @@ function Portal() {
       if (controller.signal.aborted) return
       setData(next)
       setError('')
+      return next
     } catch (e) {
       if (!controller.signal.aborted) {
         setData(null)
@@ -419,6 +422,16 @@ function Portal() {
     search('')
     window.scrollTo(0, 0)
   }
+  async function visit(item) {
+    const updated = await refresh()
+    if (!updated) return
+    const row = updated.active.find(
+      (job) => job.id === item.delivery && job.assignment_version === item.version,
+    )
+    if (!row) return notify('Assignment changed. Check your latest jobs.')
+    move(false)
+    show({ id: row.id, review: false, status: row.status, version: row.assignment_version })
+  }
   function close() {
     show(null)
     refresh()
@@ -456,7 +469,7 @@ function Portal() {
   const visible = visibleJobs(rows, filter, query)
   return (
     <>
-      <TopBar {...{ data, history, move, motion, refresh, loading }} onError={setError} />
+      <TopBar {...{ data, history, move, motion, refresh, loading, visit }} onError={setError} />
       <main>
         {error && <p role="alert">{error}</p>}
         <Overview data={data} />

@@ -1,3 +1,4 @@
+import Inbox from '../notifications/Inbox.jsx'
 import { ProofLibrary } from '../proof/Receipts.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -439,6 +440,7 @@ function Dashboard() {
           >
             <RefreshCw className={loading ? 'spin' : ''} />
           </button>
+          <Inbox api={request} stamp={data.now} visit={(item) => setPanel(item.delivery)} />
           <Profile user={data.user} motion={motion} notify={notify} />
         </header>
         <main key={section}>

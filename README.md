@@ -64,6 +64,14 @@ With the server stopped, back up the database before updating. Running the launc
 
 The receipt records the signed-in user's confirmation and the server time when saved. It does not collect a recipient signature or independently verify identity. Public tracking and rider history omit recipient details. Migration 0004 preserves earlier deliveries without creating receipts for them.
 
+## In-app notifications
+
+Use the bell in the dispatch or rider dashboard. Choose **Unread** to filter the list. Open a row to review its delivery, select the orange dot to mark just that alert as read, or choose **Mark all as read**. Read status is private to your account. The list refreshes when you open it and with dashboard updates, normally every 30 seconds while visible.
+
+- Dispatch sees new bookings, completed deliveries and cancellations. The history starts with events after migration 0005. Existing deliveries and proof records remain unchanged.
+- Riders see current assignments. Reassignment removes the old alert, and closing a job removes it from the rider inbox. Completed jobs remain in the rider's existing History view.
+- Customers see a temporary banner when the status of the delivery they are currently tracking changes. Selecting the banner returns to tracking. Clearing the number stops updates. There are no background push, email or SMS messages.
+
 ## Storage and deployment
 
 Local database and key files live in `$HOME\.phoenixride` outside the project and XAMPP. Keep the directory private. Stop the server and back up db.sqlite3 and django.key before moving machines. Setting PHOENIX_DATA_DIR to a different absolute private folder selects a separate database and environment.
