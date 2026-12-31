@@ -35,7 +35,11 @@
       {% csrf_token %}
       <a href="/" class="brand"><img src="/images/phoenixride-logo.png" alt="">Phoenix<span>Ride</span></a>
       <h1>Staff sign in</h1>
-      <p>Use your PhoenixRide account to manage deliveries.</p>
+      {% if user.is_authenticated and not user.is_staff %}
+        <p>You’re signed in with a non-staff account. Sign in with your staff account to open dispatch. To keep both accounts open, use a private window for one of them.</p>
+      {% else %}
+        <p>Use your PhoenixRide staff account to manage deliveries.</p>
+      {% endif %}
       {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
       {{ form.username.label_tag }}{{ form.username }}{{ form.username.errors }}
       {{ form.password.label_tag }}{{ form.password }}{{ form.password.errors }}

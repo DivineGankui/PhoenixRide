@@ -96,6 +96,21 @@ class RiderPortalTests(TestCase):
         self.assertTrue(self.client.login(username='demo', password=secret))
         self.assertEqual(self.client.get('/rider/jobs/').status_code, 403)
 
+    def test_rider_can_reach_staff_sign_in_without_access_to_dispatch(self):
+        page = self.client.get('/dashboard/', follow=True)
+        self.assertRedirects(page, '/dashboard/login/')
+        self.assertContains(page, 'Sign in with your staff account')
+        self.assertEqual(self.send('/dashboard/data/', {}).status_code, 403)
+        self.assertEqual(self.client.get('/rider/jobs/').status_code, 200)
+        secret = uuid.uuid4().hex
+        self.admin.set_password(secret)
+        self.admin.save()
+        login = self.client.post('/dashboard/login/', {
+            'username': self.admin.username, 'password': secret})
+        self.assertEqual(login.url, '/dashboard/')
+        self.assertEqual(self.send('/dashboard/data/', {}).status_code, 200)
+        self.assertEqual(self.client.get('/rider/jobs/').status_code, 401)
+
     def test_assignments_and_staff_boundaries(self):
         self.booking(None)
         self.assertEqual(self.staff.get('/rider/jobs/').status_code, 401)
