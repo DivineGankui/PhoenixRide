@@ -34,7 +34,7 @@ import './rider.css'
 async function call(path, body, signal = AbortSignal.timeout(20000)) {
   const options = { cache: 'no-store', signal }
   if (body) {
-    const csrf = await fetch('/api/csrf/', options)
+    const csrf = await fetch('/rider/csrf/', options)
     if (!csrf.ok) throw Error('Connection failed. Please try again.')
     const { token } = await csrf.json()
     options.method = 'POST'

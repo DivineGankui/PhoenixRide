@@ -5,6 +5,7 @@ from django.contrib.auth.models import Permission
 from django.core.cache import cache
 from django.test import Client, TestCase
 
+from .fixtures_login import force_portal_login
 from .models import Delivery, Rider, RiderAccount, SERVICES, STAGES
 
 User = get_user_model()
@@ -33,7 +34,7 @@ class RiderPortalTests(TestCase):
 
     def setUp(self):
         cache.clear()
-        self.client.force_login(self.account.user)
+        force_portal_login(self.client, self.account.user, 'rider')
         self.staff = Client()
         self.staff.force_login(self.admin)
         self.update = {'version': '1', 'expected': 'received', 'status': 'confirmed'}
@@ -73,7 +74,7 @@ class RiderPortalTests(TestCase):
         self.assertTrue(browser.login(username='driver', password=password))
 
     def test_account_permissions_and_collision(self):
-        self.assertEqual(self.send(self.url, {}).status_code, 403)
+        self.assertEqual(self.send(self.url, {}).status_code, 401)
         path = f'/dashboard/riders/{self.other.pk}/access/'
         self.assertEqual(self.access('create', 0, path, 'owner')[0].status_code, 400)
         self.assertEqual(self.access('create', 0, path, '')[0].status_code, 400)
@@ -93,14 +94,15 @@ class RiderPortalTests(TestCase):
         self.assertEqual(self.access('reset', 1)[0].status_code, 409)
         response, secret = self.access('reset', 2)
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(self.client.login(username='demo', password=secret))
+        self.assertEqual(self.client.post('/rider/login/', {
+            'username': 'demo', 'password': secret}).status_code, 302)
         self.assertEqual(self.client.get('/rider/jobs/').status_code, 403)
 
     def test_rider_can_reach_staff_sign_in_without_access_to_dispatch(self):
         page = self.client.get('/dashboard/', follow=True)
         self.assertRedirects(page, '/dashboard/login/')
         self.assertContains(page, 'Sign in with your staff account')
-        self.assertEqual(self.send('/dashboard/data/', {}).status_code, 403)
+        self.assertEqual(self.send('/dashboard/data/', {}).status_code, 401)
         self.assertEqual(self.client.get('/rider/jobs/').status_code, 200)
         secret = uuid.uuid4().hex
         self.admin.set_password(secret)
@@ -109,16 +111,16 @@ class RiderPortalTests(TestCase):
             'username': self.admin.username, 'password': secret})
         self.assertEqual(login.url, '/dashboard/')
         self.assertEqual(self.send('/dashboard/data/', {}).status_code, 200)
-        self.assertEqual(self.client.get('/rider/jobs/').status_code, 401)
+        self.assertEqual(self.client.get('/rider/jobs/').status_code, 200)
 
     def test_assignments_and_staff_boundaries(self):
         self.booking(None)
         self.assertEqual(self.staff.get('/rider/jobs/').status_code, 401)
-        self.assertEqual(self.client.get('/dashboard/riders/').status_code, 403)
+        self.assertEqual(self.client.get('/dashboard/riders/').status_code, 401)
         rows = self.client.get('/rider/jobs/').json()['active']
         self.assertEqual([r['id'] for r in rows], [self.job.pk])
         self.assertEqual(self.send(f'/rider/jobs/{self.foreign.pk}/status/', self.update).status_code, 404)
-        self.assertEqual(self.send('/dashboard/data/', {}).status_code, 403)
+        self.assertEqual(self.send('/dashboard/data/', {}).status_code, 401)
         self.assertEqual(self.send(self.status, dict(self.update, status='cancelled')).status_code, 400)
         self.assertEqual(self.send(self.status, dict(self.update, status='delivered')).status_code, 400)
 
@@ -149,7 +151,7 @@ class RiderPortalTests(TestCase):
 
     def test_csrf(self):
         browser = Client(enforce_csrf_checks=True)
-        browser.force_login(self.account.user)
+        force_portal_login(browser, self.account.user, 'rider')
         self.assertEqual(self.send(self.status, self.update, browser).status_code, 403)
         browser.force_login(self.admin)
         self.assertEqual(self.send(self.url, {}, browser).status_code, 403)

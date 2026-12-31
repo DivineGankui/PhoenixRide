@@ -16,8 +16,10 @@ if not key_file.exists():
 SECRET_KEY = key_file.read_text(encoding='ascii').strip()
 DEBUG = True
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
-SESSION_COOKIE_NAME = 'phoenixride_session'
-CSRF_COOKIE_NAME = 'phoenixride_csrf'
+# portal_cookies selects the matching pair for each request.
+SESSION_COOKIE_NAME = 'phoenixride_staff_session'
+CSRF_COOKIE_NAME = 'phoenixride_staff_csrf'
+MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 CSRF_FAILURE_VIEW = 'deliveries.csrf.rejected'
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 
@@ -33,6 +35,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'phoenix.portals.portal_cookies',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

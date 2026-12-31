@@ -6,6 +6,7 @@ from django.core.cache import cache
 from django.test import Client, TestCase
 from django.utils import timezone
 
+from .fixtures_login import force_portal_login
 from .models import Delivery, Rider, RiderAccount, SERVICES, Status
 
 
@@ -28,7 +29,7 @@ class HandoverTests(TestCase):
         cache.clear()
         self.client.force_login(self.staff)
         self.rider = Client()
-        self.rider.force_login(self.driver)
+        force_portal_login(self.rider, self.driver, 'rider')
 
     def post(self, path, data, browser=None):
         return (browser or self.client).post(path, data, content_type='application/json')
@@ -62,7 +63,7 @@ class HandoverTests(TestCase):
         self.assertNotContains(public, 'Mensah')
         self.assertNotContains(public, 'Sample Rider')
         self.assertNotContains(self.rider.get('/rider/jobs/'), 'Mensah')
-        self.assertEqual(self.post('/dashboard/data/', {'section': 'proof'}, self.rider).status_code, 403)
+        self.assertEqual(self.post('/dashboard/data/', {'section': 'proof'}, self.rider).status_code, 401)
         self.assertEqual(self.post('/dashboard/data/', {'section': 'proof'}, Client()).status_code, 401)
 
     def test_staff_receipts_search_by_handover_date(self):

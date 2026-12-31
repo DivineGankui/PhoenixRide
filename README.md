@@ -20,10 +20,22 @@ The launcher creates an isolated Python environment, installs Django, installs t
 
 Use the Django address for the built website. Apache alone cannot run the Python API. While editing React, leave Django running and use `npm run dev` in another terminal. Vite forwards /api requests to Django. Restart the launcher to rebuild the version served on port 8000.
 
+## Use all three dashboards together
+
+Restart with `py run_local.py` and reopen each login page once after the upgrade. Old shared cookies are retired. Existing accounts, passwords, bookings and payments stay unchanged.
+
+| Account | Open in a normal tab | Shares sign-in with |
+| --- | --- | --- |
+| Staff | [Dispatch](http://127.0.0.1:8000/dashboard/) | [Django admin](http://127.0.0.1:8000/admin/) |
+| Rider | [Rider dashboard](http://127.0.0.1:8000/rider/) | Rider jobs and notifications |
+| Customer | [Customer dashboard](http://127.0.0.1:8000/customer/) | Public booking, tracking and payment pages |
+
+Each row uses separate session and CSRF cookies. Sign out of each row separately on a shared device. One account per row can be active per browser profile. Use the same hostname throughout. A delivery created by dispatch stays unlinked even if a customer is signed in on another tab. To book for the signed-in customer, use the public booking form. If you need an older guest payment, enter the tracking number and original phone number again.
+
 ## Customer accounts and history
 
 - Sign up at [Create account](http://127.0.0.1:8000/customer/register/) with a full name, unique username and password. Use [Customer sign in](http://127.0.0.1:8000/customer/login/) on later visits. Select the account icon on the website or **My account** in the mobile menu.
-- Customer, rider and staff logins share a Django session in one browser profile. Test another role in a private window or another profile. Use **My account** to change your password, reduce motion or sign out.
+- Customer, rider and staff accounts can stay signed in together in separate tabs of one browser. Use **My account** to change your password, reduce motion or sign out.
 - Select **Book a delivery** after signing in. The review shows the account that will receive the booking. Guests can still book. When signing in from the review, return to the booking tab and press **refresh account** before submitting.
 - **Deliveries** and **Payments** support search by tracking number, route or service. Open a row for its timeline, amount, status and applicable payment actions. The lists refresh every 30 seconds while visible. Close the details panel to refresh the list immediately. Paystack remains in test mode.
 - Migration 0008 keeps earlier bookings unassigned. To link an older or guest delivery, the customer provides the tracking number and the code under **My account**. Dispatch opens that delivery under **Deliveries → Link a customer account**, calls the original booking number and verifies the request before entering the code and confirming. This requires permission to change deliveries. Each booking can be linked once. No other bookings with the same phone number are included.
@@ -62,7 +74,7 @@ Superusers already have full access. For other staff, use Django admin to grant 
 With the server stopped, back up the database before updating. Running the launcher applies all pending migrations, keeping all rider profiles and assignments. Logins are opt-in for each profile.
 
 1. With the owner account, open **Dashboard → Riders → Login access**. Pick a unique username and a temporary password. Share those details privately. For delegated account management, a staff account needs **View delivery**, **View rider** and **Can manage rider login access**.
-2. Open [Rider login](http://127.0.0.1:8000/rider/) through the website footer. Use a private window or separate browser profile to test while signed into dispatch. Both dashboards share the Django session within a browser profile. The first login requires a password change. Use the same login access panel to reset or disable credentials. Going off duty preserves access to assigned jobs.
+2. Open [Rider login](http://127.0.0.1:8000/rider/) through the website footer. You can keep dispatch open in another tab. The first login requires a password change. Use the same login access panel to reset or disable credentials. Going off duty preserves access to assigned jobs.
 3. Riders can open assigned jobs, call customers and launch Google Maps for either address. Opening a map sends that address to Google. Riders confirm each step in order. Only dispatch can cancel or reassign work. Updates reach the same delivery record used for tracking. The dashboard refreshes every 30 seconds while visible and when returning to the tab. History keeps the last 30 closed jobs without customer contact details.
 4. The launcher listens only on this computer. A rider on a separate phone needs a deployed HTTPS site and its address. Keep the local development server private.
 

@@ -10,6 +10,7 @@ from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 
 from . import gateway
+from .fixtures_login import force_portal_login
 from .models import Checkout, Delivery, Payment, Rider, RiderAccount, SERVICES, Status
 
 ENDPOINT = '/api/payments/'
@@ -33,7 +34,7 @@ class PaymentTests(TestCase):
         self.staff = Client()
         self.staff.force_login(self.owner)
         self.driver_client = Client()
-        self.driver_client.force_login(self.driver)
+        force_portal_login(self.driver_client, self.driver, 'rider')
         self.form = dict(name='Example', phone='0240000000', pickup='Osu', destination='East Legon',
                          requestId=str(uuid.uuid4()), paymentMethod='momo', type=SERVICES[0])
         api = patch('deliveries.gateway.call', side_effect=self.provider)
@@ -165,7 +166,7 @@ class PaymentTests(TestCase):
                                    other).json()['payment']['amount'], '23.00')
         self.assertEqual(self.send(ENDPOINT, {'number':self.number},
                                    Client(enforce_csrf_checks=True)).status_code, 403)
-        self.assertEqual(self.send('/dashboard/data/', {'section':'payments'}, self.driver_client).status_code, 403)
+        self.assertEqual(self.send('/dashboard/data/', {'section':'payments'}, self.driver_client).status_code, 401)
         self.assertNotIn('amount', self.send('/api/track/', {'number': self.number}).json())
 
     def test_limit_payment_access_attempts(self):
@@ -192,7 +193,7 @@ class PaymentTests(TestCase):
         self.assertEqual(self.pay('status').json()['payment']['state'], 'quote')
         self.assertEqual(self.pay().status_code, 409)
         quote = dict(action='quote', amount='35.81')
-        self.assertEqual(self.send(self.path+'payment/', quote, self.driver_client).status_code, 403)
+        self.assertEqual(self.send(self.path+'payment/', quote, self.driver_client).status_code, 401)
         self.assertEqual(self.send(self.path+'payment/', quote, self.staff).status_code, 200)
         self.assertEqual(self.send(self.path+'payment/', quote, self.staff).status_code, 409)
         attempt = self.start()

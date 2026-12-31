@@ -48,7 +48,6 @@ class DispatchLogin(LoginView):
 @never_cache
 @require_GET
 def dashboard(request):
-    # A rider sign-in can replace an existing staff session in this browser.
     if not request.user.is_authenticated or not request.user.is_staff:
         return redirect('dispatch-login')
     if not can_view(request.user):

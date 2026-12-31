@@ -6,6 +6,7 @@ from django.core.cache import cache
 from django.test import Client, TestCase
 from django.utils import timezone
 
+from .fixtures_login import force_portal_login
 from .models import Customer, Delivery, Payment, Rider, RiderAccount, SERVICES, Status
 
 User = get_user_model()
@@ -28,7 +29,7 @@ class CustomerTests(TestCase):
 
     def setUp(self):
         cache.clear()
-        self.client.force_login(self.owner.user)
+        force_portal_login(self.client, self.owner.user, 'customer')
         self.body = dict(name='Kofi', type=SERVICES[0], phone='0241111111',
                          pickup='Osu', destination='East Legon', requestId=str(uuid.uuid4()))
 
@@ -64,16 +65,18 @@ class CustomerTests(TestCase):
         self.assertEqual(Customer.objects.count(), 2)
 
     def test_roles_stay_separate(self):
-        self.assertEqual(self.send('/dashboard/data/').status_code, 403)
+        self.assertEqual(self.send('/dashboard/data/').status_code, 401)
         self.assertEqual(self.client.get('/rider/jobs/').status_code, 401)
         for user in (self.staff, self.rider):
             c = Client()
             form = c.post(LOGIN, dict(username=user.username, password=self.secret))
             self.assertTrue(form.context['form'].errors)
-            c.force_login(user)
+            role = 'staff' if user.is_staff else 'rider'
+            force_portal_login(c, user, role)
             self.assertEqual(self.send(HISTORY, browser=c).status_code, 401)
             c.post('/customer/logout/')
-            self.assertEqual(int(c.session['_auth_user_id']), user.pk)
+            check = '/dashboard/notifications/' if user.is_staff else '/rider/password/'
+            self.assertEqual(c.get(check).wsgi_request.user.pk, user.pk)
 
     def test_booking_history_and_payment_privacy(self):
         result = self.send(BOOK, self.body)
@@ -82,7 +85,7 @@ class CustomerTests(TestCase):
         self.assertEqual(d.customer, self.owner)
         self.assertEqual(self.send(BOOK, self.body).json(), result.json())
         browser = Client()
-        browser.force_login(self.other.user)
+        force_portal_login(browser, self.other.user, 'customer')
         self.assertEqual(self.send(HISTORY, browser=browser).json()['rows'], [])
         self.assertEqual(self.send(HISTORY, dict(customer=self.owner.code), browser).status_code, 400)
         self.assertEqual(self.send(BOOK, self.body, browser).status_code, 409)
@@ -90,8 +93,8 @@ class CustomerTests(TestCase):
             info = self.send(PAY, dict(phone=d.phone, number=d.number), browser).json()
             self.assertTrue(info['signIn'])
             self.assertNotIn('payment', info)
-        self.client.logout()
-        self.client.force_login(self.owner.user)
+        self.client.post('/customer/logout/')
+        force_portal_login(self.client, self.owner.user, 'customer')
         self.assertEqual(self.send(PAY, dict(number=d.number)).json()['payment']['amount'], '23.00')
         history = self.send(HISTORY)
         self.assertIn('no-store', history['Cache-Control'])
@@ -105,7 +108,7 @@ class CustomerTests(TestCase):
         route = {key: self.body[key] for key in ('type', 'pickup', 'destination')}
         quote = self.send('/api/fare/', route).json()
         self.assertEqual(quote['account'], self.owner.code)
-        self.client.force_login(self.other.user)
+        force_portal_login(self.client, self.other.user, 'customer')
         self.assertEqual(self.send(BOOK, dict(self.body, account=quote['account'])).status_code, 409)
         self.assertFalse(Delivery.objects.exists())
 
@@ -117,7 +120,7 @@ class CustomerTests(TestCase):
         self.assertEqual(self.send(HISTORY).json()['total'], 0)
         url = f'/dashboard/delivery/{d.pk}/customer/'
         data = dict(verified='yes', code=self.owner.code)
-        self.assertEqual(self.send(url, data).status_code, 403)
+        self.assertEqual(self.send(url, data).status_code, 401)
         staff = Client()
         viewer = User.objects.create_user('viewer', is_staff=True)
         viewer.user_permissions.add(Permission.objects.get(codename='view_delivery'))

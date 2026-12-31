@@ -4,6 +4,7 @@ import uuid
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 
+from .fixtures_login import force_portal_login
 from .models import Customer, Rider, RiderAccount
 
 
@@ -21,10 +22,15 @@ class AuthTokenTests(TestCase):
     def setUp(self):
         self.browser = Client(enforce_csrf_checks=True)
 
+    def token_path(self, path):
+        if path.startswith('/customer/'):
+            return '/api/csrf/'
+        return '/rider/csrf/' if path.startswith('/rider/') else '/dashboard/csrf/'
+
     def form(self, path):
         response = self.browser.get(path)
         self.assertContains(response, '/static/deliveries/auth-token.js', count=1)
-        self.assertContains(response, 'data-token-url="/api/csrf/"')
+        self.assertContains(response, f'data-token-url="{self.token_path(path)}"')
         return re.search(r'name="csrfmiddlewaretoken" value="(\w+)"',
                          response.content.decode()).group(1)
 
@@ -39,12 +45,16 @@ class AuthTokenTests(TestCase):
             with self.subTest(path=path):
                 self.browser = Client(enforce_csrf_checks=True)
                 stale = self.form(path)
-                # A sign-in on the second tab changes the cookie in both tabs.
-                second = '/rider/login/' if username == 'dispatcher' else '/dashboard/login/'
-                who = 'driver' if username == 'dispatcher' else 'dispatcher'
+                # Only a sign-in within the same portal invalidates this form.
+                base = {'driver': '/rider/', 'dispatcher': '/dashboard/'}.get(username, '/customer/')
+                second = base + 'login/'
+                who = 'shopper' if base == '/customer/' else username
                 signed_in = self.browser.post(second, dict(username=who, password=self.secret,
                                                           csrfmiddlewaretoken=self.form(second)))
                 self.assertEqual(signed_in.status_code, 302)
+                fresh = self.browser.get(self.token_path(path)).json()['token']
+                signed_out = self.browser.post(base + 'logout/', {'csrfmiddlewaretoken': fresh})
+                self.assertEqual(signed_out.status_code, 302)
                 fields = dict(username=username, password=self.secret)
                 if path == '/admin/login/':
                     fields['next'] = '/admin/'  # Hidden destination on Django's admin form.
@@ -55,7 +65,7 @@ class AuthTokenTests(TestCase):
                 self.assertContains(rejected, f'href="{path}"', status_code=403)
                 self.assertNotIn(self.secret, rejected.content.decode())
                 self.assertIn('no-store', rejected['Cache-Control'])
-                response = self.browser.get('/api/csrf/')
+                response = self.browser.get(self.token_path(path))
                 self.assertIn('no-store', response['Cache-Control'])
                 fields['csrfmiddlewaretoken'] = response.json()['token']
                 self.assertRedirects(self.browser.post(path, fields), destination,
@@ -64,7 +74,8 @@ class AuthTokenTests(TestCase):
     def test_sensitive_forms_do_not_renew_after_account_change(self):
         for username, path in [('shopper', '/customer/password/'), ('driver', '/rider/password/'),
                                ('dispatcher', '/admin/password_change/')]:
-            self.browser.force_login(get_user_model().objects.get(username=username))
+            role = {'shopper': 'customer', 'driver': 'rider', 'dispatcher': 'staff'}[username]
+            force_portal_login(self.browser, get_user_model().objects.get(username=username), role)
             self.assertNotContains(self.browser.get(path), 'auth-token.js')
             self.assertEqual(self.browser.post(path).status_code, 403)
 

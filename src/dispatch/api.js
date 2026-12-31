@@ -2,7 +2,7 @@
 export async function request(path, body, signal) {
   const options = { signal: signal || AbortSignal.timeout(20000), cache: 'no-store' }
   if (body) {
-    const csrf = await fetch('/api/csrf/', options)
+    const csrf = await fetch('/dashboard/csrf/', options)
     if (!csrf.ok) throw new Error('Unable to connect. Try again.')
     const { token } = await csrf.json()
     options.method = 'POST'

@@ -37,6 +37,8 @@ urlpatterns = [
     path('dashboard/delivery/<int:pk>/status/', dashboard.change_status),
     path('admin/', admin.site.urls),
     path('api/csrf/', views.csrf),
+    path('rider/csrf/', views.csrf),
+    path('dashboard/csrf/', views.csrf),
     path('api/deliveries/', views.book),
     path('api/track/', views.track),
     path('api/payments/', payments.customer),

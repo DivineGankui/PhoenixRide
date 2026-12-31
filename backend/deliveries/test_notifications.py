@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import Client, TestCase
 
+from .fixtures_login import force_portal_login
 from .models import Delivery, Notification, Rider, RiderAccount, SERVICES, STAGES
 
 STAFF = '/dashboard/notifications/'
@@ -25,7 +26,7 @@ class NotificationTests(TestCase):
         cache.clear()
         self.client.force_login(self.staff)
         self.mobile = Client()
-        self.mobile.force_login(self.driver)
+        force_portal_login(self.mobile, self.driver, 'rider')
         self.booking = {'name': 'Test Customer', 'phone': '0200000000', 'type': SERVICES[0],
                         'pickup': 'Labone', 'destination': 'Tema', 'requestId': str(uuid.uuid4())}
         self.send('/api/deliveries/', self.booking)
@@ -109,7 +110,7 @@ class NotificationTests(TestCase):
 
     def test_inbox_permissions_and_password_reset(self):
         self.assertEqual(Client().get(STAFF).status_code, 401)
-        self.assertEqual(self.mobile.get(STAFF).status_code, 403)
+        self.assertEqual(self.mobile.get(STAFF).status_code, 401)
         self.assertEqual(self.client.get(RIDER).status_code, 401)
         self.client.force_login(User.objects.create_user('restricted', is_staff=True))
         self.assertEqual(self.client.get(STAFF).status_code, 403)

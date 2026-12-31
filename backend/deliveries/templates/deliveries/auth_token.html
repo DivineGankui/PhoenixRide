@@ -1,2 +1,2 @@
 {% load static %}
-<script defer src="{% static 'deliveries/auth-token.js' %}" data-token-url="/api/csrf/"></script>
+<script defer src="{% static 'deliveries/auth-token.js' %}" data-token-url="{{ request.portal_csrf_url }}"></script>
