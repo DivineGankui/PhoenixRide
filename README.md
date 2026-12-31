@@ -77,8 +77,24 @@ Use the bell in the dispatch or rider dashboard. Choose **Unread** to filter the
 - Enter a pickup address, drop-off address and service in **Book a delivery** to get an estimate before providing contact details. A preview sends just these three fields to Django. Enter areas as part of real addresses, for example “Oxford Street, Osu” and “East Legon”. The sample Local Delivery base fee of GH₵15.00 plus the A–B route fee of GH₵8.00 gives GH₵23.00.
 - Open **Dashboard → Pricing** as the owner. To delegate, grant staff **View delivery** and **Can change rate card**. Edit **Service fees**, **Route fees** and the comma-separated **Areas** in zones A, B and C. Route fees apply in both directions. A zero route fee adds nothing to the base. A blank service fee requests a quote.
 - The **Test a fare** panel previews edits before you select **Save rates**. The initial figures and zone assignments are examples. Check them before clearing **Label estimates as sample rates** and saving. Each save affects new requests only.
-- Matching uses whole area names, ignoring case and punctuation. More specific names such as East Legon Hills take priority over East Legon. Unknown or conflicting zones and services with blank fees go to dispatch for a manual quote. Nationwide and international shipping start with blank fees. This is an area-based estimate with phone confirmation. No GPS routing or payments are involved.
+- Matching uses whole area names, ignoring case and punctuation. More specific names such as East Legon Hills take priority over East Legon. Unknown or conflicting zones and services with blank fees go to dispatch for a manual quote. Nationwide and international shipping start with blank fees. Prices use the selected service and areas. The booking saves the calculated total as the delivery fee.
 - Migration 0006 leaves previous deliveries without a fare. Each new booking stores its own estimate or manual-quote status. The rate card version is checked at submission and retries preserve the original receipt. Fare details are available to dispatch and on the customer’s receipt. They are excluded from public tracking.
+
+## Delivery payments
+
+Stop the local server and back up the SQLite database before upgrading. Run `py run_local.py` to build and apply migration 0007. Payment records start with new bookings. Earlier deliveries keep their original workflow.
+
+- **Cash on delivery** is available immediately. At handover, confirm receipt of the full amount and complete proof of delivery. PhoenixRide records the collector, timestamp and proof together. This records cash received by the rider or dispatcher, without tracking subsequent remittance.
+- **Mobile Money** uses [Paystack hosted checkout](https://paystack.com/docs/payments/accept-payments/) in test mode only. Use sample bookings. A verified test transaction unlocks pickup for testing and does not collect real funds. Never dispatch a real parcel based on a test payment.
+- **Manual quotes** require staff with permission to change deliveries. Agree on a fee first, then open **Dashboard → Payments**, choose the booking and set the fee once. The customer can open tracking and check the payment again. Both methods require a fee before pickup.
+- **Payment review** lets staff search by tracking number or Paystack reference, filter by method or status, and recheck a checkout. Investigate reversals, duplicate successes and payments received after cancellation in Paystack. No automatic refunds or manual overrides are provided.
+
+### Test Paystack locally
+
+1. Stop the server. Run `py configure_paystack.py` and enter your Paystack test secret at the hidden prompt. The default file is `$HOME\.phoenixride\paystack-test.key` outside the repository. An environment variable named `PAYSTACK_SECRET_KEY` takes precedence. Live keys are rejected. Never place secrets in React, Git or a public web directory.
+2. Restart with `py run_local.py` and open http://127.0.0.1:8000/ in the same browser. Select Mobile Money during review, submit a sample request and save the tracking number. Enter an email for the Paystack receipt. Use [Paystack test details](https://paystack.com/docs/payments/test-payments/) on the hosted page. PhoenixRide never asks for wallet credentials.
+3. After the redirect, Django verifies the transaction against the saved amount in pesewas, reference, test domain, currency and channel. If the return is interrupted, use **Track delivery → Check payment status**. In a different session enter the original booking phone number first. Resume an existing checkout if still pending.
+4. Localhost cannot receive provider webhooks. For a publicly reachable HTTPS test deployment, set `PAYSTACK_CALLBACK_URL` to `https://your-host/api/payments/return/` and configure `https://your-host/api/payments/webhook/` in Paystack test settings. For a signing secret beginning with `whsec_`, set `PAYSTACK_WEBHOOK_SECRET` on the server. Without that variable PhoenixRide checks the legacy X-Paystack-Signature using the test key. Signed charge.success events trigger server verification. Never expose the development server.
 
 ## Storage and deployment
 

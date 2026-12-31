@@ -1,3 +1,5 @@
+import { MethodPicker } from '../payments/Payment.jsx'
+import { StaffPayment } from '../payments/Ledger.jsx'
 import { AreaList, FareCard, useFare } from '../pricing/Fare.jsx'
 import Handover from '../proof/Handover.jsx'
 import { Receipt } from '../proof/Receipts.jsx'
@@ -296,6 +298,15 @@ export function Details({ id, data, close, refreshed }) {
           <div className="drawer-scroll">
             <Badge status={order.status} labels={data.labels} />
             <TrackingNumber number={order.number} />
+            <StaffPayment
+              key={order.id}
+              order={order}
+              edit={data.user.canEdit}
+              updated={(next) => {
+                setOrder(next)
+                refreshed()
+              }}
+            />
             <Receipt order={order} />
             {order.fare && <FareCard fare={order.fare} />}
             <div className="person">
@@ -442,6 +453,7 @@ export function NewDelivery({ data, close, created }) {
   const [error, setError] = useState('')
   const [fields, setFields] = useState({})
   const [route, setRoute] = useState({})
+  const [method, setMethod] = useState('cash')
   const quote = useFare(route)
   const previous = useRef(null)
   async function submit(event) {
@@ -449,7 +461,7 @@ export function NewDelivery({ data, close, created }) {
     if (busy) return
     if (!quote.fare) return
     const form = event.currentTarget
-    const values = Object.fromEntries(new FormData(form))
+    const values = { ...Object.fromEntries(new FormData(form)), paymentMethod: method }
     setError('')
     setFields({})
     setBusy(true)
@@ -522,6 +534,12 @@ export function NewDelivery({ data, close, created }) {
               <small role="alert">{fields.type?.[0]}</small>
             </label>
             <FareCard {...quote} />
+            <MethodPicker
+              method={method}
+              change={setMethod}
+              available={quote.momo}
+              disabled={busy || quote.loading}
+            />
             <label>
               Package (optional)
               <input name="package" maxLength={80} />
@@ -534,7 +552,11 @@ export function NewDelivery({ data, close, created }) {
         </div>
         <div className="drawer-bottom">
           {error && <p role="alert">{error}</p>}
-          <button type="submit" className="primary" disabled={busy || !quote.fare}>
+          <button
+            type="submit"
+            className="primary"
+            disabled={busy || !quote.fare || (method === 'momo' && !quote.momo)}
+          >
             {busy ? <LoaderCircle className="spin" /> : <CheckCircle2 />}Create delivery
           </button>
         </div>

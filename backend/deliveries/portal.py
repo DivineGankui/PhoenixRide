@@ -16,6 +16,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .dashboard import staff_api
+from .settlement import payment_data
 from .models import Delivery, Rider, RiderAccount, Status, STAGES
 from .riders import OPEN, rider_permissions
 from .views import error, parse_request, save_transition
@@ -185,9 +186,12 @@ def jobs(request, account):
                     'plate': rider.plate},
         'labels': dict(Status.choices),
         'stages': STAGES,
-        'active': list(active.values('id', 'number', 'name', 'phone', 'pickup', 'destination',
-                                     'type', 'package', 'notes', 'status', 'assignment_version',
-                                     'created_at')),
+        'active': [{
+            **{k: getattr(job, k) for k in ('id', 'number', 'name', 'phone', 'pickup', 'destination',
+                                            'type', 'package', 'notes', 'status', 'assignment_version',
+                                            'created_at')},
+            'payment': payment_data(job),
+        } for job in active.select_related('payment')],
         'today': orders.filter(status=Status.DELIVERED, updated_at__date=now.date()).count(),
         # Once closed, retain only a short receipt without customer details.
         'history': list(closed.values('number', 'status', 'updated_at', 'type')[:30]),

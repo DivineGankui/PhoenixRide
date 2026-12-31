@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from .forms import HandoverForm
+from .settlement import payment_problem, record_collection
 from .models import Delivery, Status, StatusEvent
 
 admin.site.site_header = 'PhoenixRide Dispatch'
@@ -16,6 +17,8 @@ class DispatchForm(forms.ModelForm):
                                     choices=[('', 'Select recipient type'), *StatusEvent.ReceivedBy.choices])
     handover = forms.BooleanField(required=False, label='I confirm the parcel was handed over.')
 
+    cash_received = forms.BooleanField(required=False)
+
     def clean(self):
         values = super().clean()
         if values.get('status') == Status.DELIVERED and self.instance.status != Status.DELIVERED:
@@ -27,6 +30,12 @@ class DispatchForm(forms.ModelForm):
             if not self.handover_form.is_valid():
                 for field, messages in self.handover_form.errors.items():
                     self.add_error(field, messages)
+        payment = getattr(self.instance, 'payment', None)
+        if payment and values.get('status') != self.instance.status:
+            cash = str(payment.amount) if values.get('cash_received') else None
+            problem = payment_problem(self.instance, values.get('status'), cash)
+            if problem:
+                self.add_error(None, problem)
         return values
 
     class Meta:
@@ -35,6 +44,9 @@ class DispatchForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        payment = getattr(self.instance, 'payment', None)
+        if payment and 'cash_received' in self.fields:
+            self.fields['cash_received'].label = f'I collected GH₵ {payment.amount} in cash.'
         if 'status' in self.fields:
             options = [Status(self.instance.status), *self.instance.allowed_next()]
             self.fields['status'].choices = [(s.value, s.label) for s in options]
@@ -81,9 +93,11 @@ class DeliveryAdmin(admin.ModelAdmin):
 
     def get_fieldsets(self, request, obj=None):
         if obj and obj.status == Status.IN_TRANSIT and self.has_change_permission(request, obj):
+            payment = getattr(obj, 'payment', None)
+            cash = ('cash_received',) if payment and payment.method == 'cash' and payment.amount else ()
             return self.fieldsets + (('Proof of delivery', {
                 'description': 'Complete these fields only when marking a parcel delivered.',
-                'fields': ('recipient', 'received_by', 'handover'),
+                'fields': ('recipient', 'received_by', 'handover') + cash,
             }),)
         return self.fieldsets
 
@@ -116,4 +130,5 @@ class DeliveryAdmin(admin.ModelAdmin):
         if 'status' in form.changed_data:
             super().save_model(request, obj, form, change)
             proof = form.handover_form.proof(request.user) if obj.status == Status.DELIVERED else {}
+            record_collection(obj, request.user)
             obj.record_status(request.user, **proof)

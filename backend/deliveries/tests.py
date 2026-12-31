@@ -44,7 +44,7 @@ class DispatchTests(TestCase):
         self.assertIn('no-store', response['Cache-Control'])
         result = response.json()
         self.assertEqual(set(result), {'number', 'currentStep', 'status', 'steps',
-                                       'updatedAt', 'cancelled', 'final'})
+                                       'updatedAt', 'cancelled', 'final', 'hasPayment'})
         self.assertEqual(result['currentStep'], 0)
         self.assertFalse(result['final'])
         for value in self.data.values():
@@ -105,6 +105,8 @@ class DispatchTests(TestCase):
 
     def test_admin_workflow(self):
         self.admin_booking()
+        self.order.payment.amount = '35.00'
+        self.order.payment.save()
         self.assertEqual(self.update(Status.DELIVERED).status_code, 200)
         self.assertEqual(self.order.status, Status.RECEIVED)
         for i, status in enumerate(STAGES[1:], 1):
@@ -112,7 +114,7 @@ class DispatchTests(TestCase):
             if status == Status.DELIVERED:
                 self.assertContains(self.update(status), 'Enter the recipient')
                 self.assertEqual(self.order.status, Status.IN_TRANSIT)
-                extra = dict(recipient='Sample Receiver', received_by='reception', handover='on')
+                extra = dict(recipient='Sample Receiver', received_by='reception', handover='on', cash_received='on')
             self.assertEqual(self.update(status, **extra).status_code, 302)
             public = self.track(self.order.number).json()
             self.assertEqual(public['currentStep'], i)

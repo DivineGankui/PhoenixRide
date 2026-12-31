@@ -1,3 +1,5 @@
+import { Summary } from '../payments/Payment.jsx'
+import { money } from '../pricing/Fare.jsx'
 import { useState } from 'react'
 import {
   Check,
@@ -20,6 +22,8 @@ const roles = [
 ]
 
 export default function Handover({ order, close, back, submit }) {
+  const [collected, collect] = useState('')
+  const cash = order.payment?.state === 'cash' ? order.payment.amount : null
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [role, choose] = useState('')
@@ -40,7 +44,12 @@ export default function Handover({ order, close, back, submit }) {
     setBusy(true)
     setError('')
     try {
-      await submit({ recipient, received_by: role, handover: 'yes' })
+      await submit({
+        recipient,
+        received_by: role,
+        handover: 'yes',
+        ...(cash && { cashCollected: collected }),
+      })
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -63,6 +72,7 @@ export default function Handover({ order, close, back, submit }) {
               {order.destination}
             </p>
           </div>
+          <Summary payment={order.payment} />
           <fieldset disabled={busy}>
             <legend>Who received the parcel?</legend>
             <div className="pod-options">
@@ -103,6 +113,19 @@ export default function Handover({ order, close, back, submit }) {
                 }}
               />
             </label>
+            {cash && (
+              <label className="pod-confirm pm-cash-confirm">
+                <input
+                  type="checkbox"
+                  required
+                  checked={collected === cash}
+                  onChange={(e) => collect(e.target.checked ? cash : '')}
+                />
+                <span>
+                  I collected <strong>{money(cash)}</strong> in cash.
+                </span>
+              </label>
+            )}
             <label className="pod-confirm">
               <input
                 type="checkbox"

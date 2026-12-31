@@ -1,0 +1,147 @@
+/* Dispatch payments */
+.pm-banner,
+.pm-banner > small,
+.pm-tools,
+.pm-table button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.pm-banner {
+  color: white;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 90% 150%, #315276, transparent 60%), #142238;
+  padding: 26px;
+  flex-wrap: wrap;
+  animation: pm-rise 0.4s var(--ease);
+}
+.pm-banner > span {
+  border-radius: 15px;
+  background: #ffffff17;
+  color: #ff995f;
+  padding: 13px;
+}
+.pm-banner h2 {
+  font-size: 23px;
+}
+.pm-banner p {
+  color: #d2ddec;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.pm-banner > small {
+  margin-left: auto;
+  gap: 6px;
+  color: #ffdfbd;
+  background: #ffffff10;
+  border: 1px solid #ffffff24;
+  border-radius: 30px;
+  padding: 7px 12px;
+}
+.pm-tools {
+  margin: 22px 0 14px;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.pm-tools strong {
+  margin-right: auto;
+  font-size: 16px;
+}
+.pm-tools select {
+  font-size: 13px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 10px;
+}
+.pm-table button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(166px, 1.4fr) 1fr 1fr auto 20px;
+  text-align: left;
+  gap: 13px;
+  padding: 20px;
+  font-size: 13px;
+  animation: pm-rise 0.32s var(--ease) calc(var(--i) * 35ms) backwards;
+}
+.pm-table button + button {
+  border-top: 1px solid var(--line);
+}
+.pm-table button:hover {
+  background: #fff8f2;
+}
+.pm-table button strong {
+  overflow-wrap: anywhere;
+}
+.pm-table button b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.pm-table button svg {
+  color: #a34b18;
+}
+.pm-tag {
+  border-radius: 20px;
+  color: #8a4907;
+  background: #fff1d6;
+  width: fit-content;
+  padding: 5px 10px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.pm-tag[data-state='paid'] {
+  background: #dbf8ec;
+  color: #096748;
+}
+.pm-tag:is([data-state='review'], [data-state='failed']) {
+  background: #ffe4e6;
+  color: #a32337;
+}
+.pm-tag[data-state='cancelled'] {
+  background: #e4eaf1;
+  color: #45566c;
+}
+@media (max-width: 1000px) {
+  .pm-table button {
+    grid-template-columns: 1fr auto;
+    padding: 16px;
+    gap: 7px;
+  }
+  .pm-table button svg {
+    display: none;
+  }
+  .pm-table button b {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .pm-table button span:nth-child(2) {
+    grid-column: 1;
+  }
+  .pm-table .pm-tag {
+    justify-self: end;
+    text-align: center;
+  }
+  .pm-banner > small {
+    margin: 0;
+  }
+}
+@media (max-width: 600px) {
+  .pm-tools strong {
+    width: 100%;
+  }
+  .pm-tools select {
+    flex: 1;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .pm-banner {
+    padding: 18px;
+  }
+  .pm-banner h2 {
+    font-size: 21px;
+  }
+  .pm-banner > span {
+    display: none;
+  }
+}

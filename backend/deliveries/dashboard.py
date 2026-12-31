@@ -17,6 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from . import pricing, riders
+from .settlement import payment_data
 from .models import Delivery, Rider, SERVICES, STAGES, Status, StatusEvent
 from .views import create_booking, error, parse_request, save_transition
 
@@ -116,6 +117,7 @@ def detail(order, user):
         **{field: getattr(order, field) for field in ROW_FIELDS},
         'assignmentVersion': order.assignment_version,
         'fare': order.fare,
+        'payment': payment_data(order, staff=True),
         'notes': order.notes,
         'package': order.package,
         'next': order.allowed_next(),
@@ -192,6 +194,9 @@ def workspace(request):
         'services': SERVICES,
         'labels': dict(Status.choices),
     }
+    if section == 'payments':
+        from .payments import ledger
+        return JsonResponse({**result, **ledger(data)})
     if section == 'pricing':
         if not result['user']['canPrice']:
             return error('You cannot manage delivery pricing.', 403)

@@ -1,3 +1,4 @@
+import { CustomerPayment, returningBooking } from '../payments/Payment.jsx'
 import TrackingNotice from '../notifications/TrackingNotice.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Search, MapPinned, CircleHelp, ScanLine, X } from 'lucide-react'
@@ -75,7 +76,15 @@ function Shipment({ result, message, busy }) {
 }
 
 export default function Tracking({ reduced, selection }) {
+  const [returned] = useState(returningBooking)
   const search = useRef(null)
+  useEffect(() => {
+    if (window.location.hash === '#payment-return') {
+      window.history.replaceState(null, '', '#tracking')
+      document.getElementById('tracking')?.scrollIntoView({ behavior: 'instant' })
+    }
+    if (returned) lookup(returned.number)
+  }, [returned])
   const [number, setNumber] = useState('')
   const [query, setQuery] = useState(null)
   const [result, setResult] = useState(null)
@@ -192,6 +201,13 @@ export default function Tracking({ reduced, selection }) {
               </button>
             </div>
           </form>
+          {result?.hasPayment && (
+            <CustomerPayment
+              key={result.number + String(result.final)}
+              number={result.number}
+              returning={returned?.number === result.number}
+            />
+          )}
           <p className="tracking-help">
             {result && !result.final ? (
               'Updates every 30 seconds.'

@@ -1,3 +1,4 @@
+import { CustomerPayment, MethodPicker } from '../payments/Payment.jsx'
 import { AreaList, FareCard, useFare } from '../pricing/Fare.jsx'
 import { useState, useRef, useEffect } from 'react'
 import {
@@ -21,7 +22,7 @@ import ParcelArt from './ParcelArt.jsx'
 const empty = { name: '', phone: '', pickup: '', destination: '', package: '', notes: '' }
 
 // 01. The customer explicitly submits only after reviewing the details.
-function Receipt({ number, fare, onTrack, onReset }) {
+function Receipt({ number, fare, payment, onTrack, onReset }) {
   const [feedback, setFeedback] = useState('')
   async function copy() {
     try {
@@ -37,7 +38,7 @@ function Receipt({ number, fare, onTrack, onReset }) {
         <PackageCheck aria-hidden="true" />
       </span>
       <h3 tabIndex={-1}>Request received</h3>
-      <p>Save your tracking number. Our team will call to confirm the price and pickup time.</p>
+      <p>Save your tracking number to check payment and delivery updates.</p>
       {fare && <FareCard fare={fare} />}
       <div className="receipt-number">
         <strong>{number}</strong>
@@ -46,6 +47,7 @@ function Receipt({ number, fare, onTrack, onReset }) {
         </button>
       </div>
       <span role="status">{feedback}</span>
+      <CustomerPayment number={number} initial={payment} />
       <div className="actions">
         <a className="btn" href="#tracking" onClick={() => onTrack({ number })}>
           <ScanLine aria-hidden="true" />
@@ -59,7 +61,7 @@ function Receipt({ number, fare, onTrack, onReset }) {
   )
 }
 
-function Review({ data, quote, onEdit, onSubmit, busy, failure }) {
+function Review({ data, quote, method, setMethod, onEdit, onSubmit, busy, failure }) {
   return (
     <div className="review">
       <div className="review-heading">
@@ -89,15 +91,26 @@ function Review({ data, quote, onEdit, onSubmit, busy, failure }) {
         )}
       </dl>
       <FareCard {...quote} />
+      <MethodPicker
+        method={method}
+        change={setMethod}
+        available={quote.momo}
+        disabled={busy || quote.loading}
+      />
       {failure ? (
         <p role="alert">{failure}</p>
       ) : (
         <p>
-          Submit your request for a tracking number. We’ll call to confirm price and pickup time.
+          We’ll confirm your pickup time by phone.
         </p>
       )}
       <div className="actions">
-        <button className="btn" type="button" disabled={busy || !quote.fare} onClick={onSubmit}>
+        <button
+          className="btn"
+          type="button"
+          disabled={busy || !quote.fare || (method === 'momo' && !quote.momo)}
+          onClick={onSubmit}
+        >
           <PackageCheck aria-hidden="true" />
           {busy ? 'Submitting…' : 'Submit delivery request'}
         </button>
@@ -107,6 +120,7 @@ function Review({ data, quote, onEdit, onSubmit, busy, failure }) {
 }
 
 export default function Booking({ service, onSelect, onTrack }) {
+  const [method, setMethod] = useState('cash')
   const [details, setDetails] = useState(empty)
   const [errors, setErrors] = useState({})
   const [reviewing, setReviewing] = useState(false)
@@ -127,7 +141,7 @@ export default function Booking({ service, onSelect, onTrack }) {
     setFailure('')
     setBusy(true)
     try {
-      const snapshot = JSON.stringify(data)
+      const snapshot = JSON.stringify({ ...data, method })
       if (submission.current?.snapshot !== snapshot) {
         submission.current = { snapshot, id: crypto.randomUUID() }
       }
@@ -135,8 +149,10 @@ export default function Booking({ service, onSelect, onTrack }) {
         ...data,
         requestId: submission.current.id,
         fareVersion: quote.fare.version,
+        paymentMethod: method,
       })
       submission.current = null
+      setMethod('cash')
       setDetails(empty)
       setErrors({})
       setReviewing(false)
@@ -237,8 +253,8 @@ export default function Booking({ service, onSelect, onTrack }) {
           <div className="eyebrow">Delivery request</div>
           <h2 id="booking-title">Book a delivery</h2>
           <p>
-            Include an area in each address to estimate the fare before booking. We’ll confirm the
-            price and pickup time by phone.
+            Include an area in each address to estimate the fare before booking. If the route needs
+            a quote, we’ll call to agree on a fee.
           </p>
           <ParcelArt reviewing={reviewing} />
           {!receipt && <RouteSummary data={data} swapped={swaps} />}
@@ -247,6 +263,7 @@ export default function Booking({ service, onSelect, onTrack }) {
           {receipt ? (
             <Receipt
               number={receipt.number}
+              payment={receipt.payment}
               fare={receipt.fare}
               onTrack={onTrack}
               onReset={() => {
@@ -273,6 +290,8 @@ export default function Booking({ service, onSelect, onTrack }) {
                 <Review
                   data={data}
                   quote={quote}
+                  method={method}
+                  setMethod={setMethod}
                   busy={busy}
                   failure={failure}
                   onSubmit={submit}

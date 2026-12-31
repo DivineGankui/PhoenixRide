@@ -99,7 +99,7 @@ class NotificationTests(TestCase):
         for old, new in zip(STAGES, STAGES[1:]):
             result = self.send(f'/rider/jobs/{self.job.pk}/status/', {
                 'expected': old, 'status': new, 'version': '1', 'handover': 'yes',
-                'recipient': 'Private Recipient', 'received_by': 'recipient'}, self.mobile)
+                'cashCollected': '35.00', 'recipient': 'Private Recipient', 'received_by': 'recipient'}, self.mobile)
             self.assertEqual(result.status_code, 200)
         self.assertEqual(self.mobile.get(RIDER).json()['items'], [])
         response = self.client.get(STAFF)

@@ -150,3 +150,37 @@ class RateCard(models.Model):
     settings = models.JSONField()
     created_at = models.DateTimeField(auto_now_add=True)
     editor = models.ForeignKey('auth.User', null=True, on_delete=models.SET_NULL)
+
+
+class Payment(models.Model):
+    class Method(models.TextChoices):
+        CASH = 'cash', 'Cash on delivery'
+        MOMO = 'momo', 'Mobile Money'
+
+    delivery = models.OneToOneField(Delivery, on_delete=models.PROTECT, related_name='payment')
+    method = models.CharField(max_length=5, choices=Method)
+    amount = models.DecimalField(max_digits=8, decimal_places=2, null=True)
+    quoted_by = models.ForeignKey('auth.User', null=True, on_delete=models.SET_NULL, related_name='+')
+    paid_at = models.DateTimeField(null=True)
+    collected_by = models.ForeignKey('auth.User', null=True, on_delete=models.SET_NULL, related_name='+')
+    review = models.BooleanField(default=False)
+
+    @property
+    def pesewas(self):
+        return int(self.amount * 100)
+
+
+class Checkout(models.Model):
+    payment = models.ForeignKey(Payment, related_name='attempts', on_delete=models.PROTECT)
+    reference = models.CharField(max_length=64, unique=True)
+    state = models.CharField(max_length=16, default='starting')
+    url = models.URLField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    verified_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ['-pk']
+        constraints = [
+            models.UniqueConstraint(fields=['payment'], condition=models.Q(state__in=['starting', 'pending']),
+                                    name='one_active_checkout'),
+        ]

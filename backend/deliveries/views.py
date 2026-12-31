@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 from uuid import UUID
 
 from django.conf import settings
@@ -10,8 +11,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import BookingForm, HandoverForm
-from . import pricing
-from .models import Delivery, SERVICES, STAGES, Status
+from . import gateway, pricing
+from .settlement import payment_data, payment_problem, record_collection
+from .models import Delivery, Payment, SERVICES, STAGES, Status
 
 
 @never_cache
@@ -72,6 +74,10 @@ def create_booking(request, actor=None):
             raise ValueError
     except ValueError:
         return error('A valid request ID is required.')
+    from .payments import grant
+    method = data.pop('paymentMethod', 'cash')
+    if method not in Payment.Method.values:
+        return error('Choose Cash on delivery or Mobile Money.')
     version = data.pop('fareVersion', None)
     if data.keys() - set(BookingForm.Meta.fields):
         return error('Unexpected booking field.')
@@ -85,15 +91,28 @@ def create_booking(request, actor=None):
         if existing:
             if any(getattr(existing, k) != v for k, v in form.cleaned_data.items()):
                 return error('This request ID is already in use.', 409)
-            return JsonResponse({'number': existing.number, 'fare': existing.fare})
+            if hasattr(existing, 'payment') and existing.payment.method != method:
+                return error('This request has a different payment method.', 409)
+            if not actor:
+                grant(request, existing)
+            return JsonResponse({'number': existing.number, 'fare': existing.fare,
+                                 'payment': payment_data(existing)})
         card = pricing.current()
         if version is not None and version != card['version']:
             return error('Rates have changed. Check the new estimate before submitting.', 409,
                          fareChanged=True)
         fare = pricing.calculate(form.cleaned_data, card)
+        if method == 'momo' and (not gateway.enabled() or
+                                 (fare['total'] and Decimal(fare['total']) < Decimal('0.10'))):
+            return error('Mobile Money is unavailable. Choose cash on delivery.', 409)
         order = Delivery.objects.create(request_id=key, fare=fare, **form.cleaned_data)
+        Payment.objects.create(delivery=order, method=method,
+                               amount=Decimal(fare['total']) if fare['total'] else None)
+        if not actor:
+            grant(request, order)
         order.record_status(actor)
-    return JsonResponse({'number': order.number, 'fare': order.fare}, status=201)
+    return JsonResponse({'number': order.number, 'fare': order.fare,
+                         'payment': payment_data(order)}, status=201)
 
 
 @never_cache
@@ -120,6 +139,7 @@ def track(request):
         'currentStep': STAGES.index(order.status) if order.status in STAGES else None,
         'cancelled': order.status == Status.CANCELLED,
         'final': not order.allowed_next(),
+        'hasPayment': hasattr(order, 'payment'),
     })
 
 
@@ -131,8 +151,12 @@ def save_transition(order, data, actor):
         if not form.is_valid():
             return error(next(iter(form.errors.values()))[0], fields=dict(form.errors))
         proof = form.proof(actor)
+    problem = payment_problem(order, data['status'], data.get('cashCollected'))
+    if problem:
+        return error(problem)
     order.status = data['status']
     order.save(update_fields=['status', 'updated_at'])
+    record_collection(order, actor)
     order.record_status(actor, **proof)
     return None
 
@@ -155,4 +179,4 @@ def estimate(request):
     start, end = data['pickup'].strip(), data['destination'].strip()
     if not start or not end or max(len(start), len(end)) > 100 or start.casefold() == end.casefold():
         return error('Enter two different addresses, up to 100 characters each.')
-    return JsonResponse({'fare': pricing.calculate(data, pricing.current())})
+    return JsonResponse({'fare': pricing.calculate(data, pricing.current()), 'momo': gateway.enabled()})

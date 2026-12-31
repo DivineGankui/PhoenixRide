@@ -36,12 +36,12 @@ export function useFare({ pickup = '', destination = '', type = '' }) {
     const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const { fare } = await post(
+        const { fare, momo } = await post(
           'fare',
           { pickup: start, destination: end, type },
           controller.signal,
         )
-        if (!controller.signal.aborted) setResponse({ key, fare })
+        if (!controller.signal.aborted) setResponse({ key, fare, momo })
       } catch (err) {
         if (!controller.signal.aborted) setResponse({ key, error: err.message })
       }
@@ -57,6 +57,7 @@ export function useFare({ pickup = '', destination = '', type = '' }) {
     areas,
     duplicate,
     fare: current?.fare,
+    momo: current?.momo && (!current.fare.total || Number(current.fare.total) >= 0.1),
     error: current?.error,
     loading: ready && !current,
     retry: () => refresh((n) => n + 1),

@@ -1,3 +1,4 @@
+import { Summary } from '../payments/Payment.jsx'
 import Inbox from '../notifications/Inbox.jsx'
 import Handover from '../proof/Handover.jsx'
 import { useState, useEffect, useRef, useCallback } from 'react'
@@ -237,6 +238,7 @@ function JobCard({ job, data, open, index }) {
         <Badge labels={data.labels} status={job.status} />
       </div>
       <small className="waybill">{job.number}</small>
+      <Summary payment={job.payment} />
       <Stops job={job} />
       <div className="job-buttons">
         <button className="outline" onClick={() => open(false)}>
@@ -285,6 +287,7 @@ function JobDialog({ job, data, review, close, done }) {
         <Badge labels={data.labels} status={job.status} />
         <h3>{job.type}</h3>
         <small className="waybill">{job.number}</small>
+        <Summary payment={job.payment} />
         <Stops job={job} links />
         <div className="person">
           <span className="initials">

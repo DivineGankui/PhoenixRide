@@ -88,7 +88,7 @@ class DashboardTests(TestCase):
         for old, new in zip(STAGES, STAGES[1:]):
             data = {'expected': old, 'status': new}
             if new == 'delivered':
-                data.update(version='0', recipient='Test Recipient', received_by='recipient', handover='yes')
+                data.update(version='0', cashCollected='35.00', recipient='Test Recipient', received_by='recipient', handover='yes')
             result = self.post(self.url + '/status', data)
             self.assertEqual(result.json()['events'][-1]['actor'], 'operator')
             track = self.client.post('/api/track/', {'number': self.order.number},

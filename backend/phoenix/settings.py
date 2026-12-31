@@ -112,3 +112,13 @@ STATIC_URL = '/static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Test mode only. Keep payment credentials outside the project and browser bundle.
+_paystack_file = DATA_DIR / 'paystack-test.key'
+PAYSTACK_SECRET_KEY = os.environ.get('PAYSTACK_SECRET_KEY') or (
+    _paystack_file.read_text(encoding='utf-8').strip() if _paystack_file.exists() else ''
+)
+PAYSTACK_WEBHOOK_SECRET = os.environ.get('PAYSTACK_WEBHOOK_SECRET', '')
+PAYSTACK_CALLBACK_URL = os.environ.get(
+    'PAYSTACK_CALLBACK_URL', 'http://127.0.0.1:8000/api/payments/return/'
+)

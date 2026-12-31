@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from deliveries import dashboard, notifications, portal, views
+from deliveries import dashboard, payments, notifications, portal, views
 
 urlpatterns = [
     path('', views.home),
@@ -32,6 +32,10 @@ urlpatterns = [
     path('api/csrf/', views.csrf),
     path('api/deliveries/', views.book),
     path('api/track/', views.track),
+    path('api/payments/', payments.customer),
+    path('api/payments/return/', payments.returned),
+    path('api/payments/webhook/', payments.webhook),
+    path('dashboard/delivery/<int:pk>/payment/', payments.manage),
     path('api/fare/', views.estimate),
     path('api/areas/', views.fare_areas),
     path('dashboard/pricing/', dashboard.update_rates),
