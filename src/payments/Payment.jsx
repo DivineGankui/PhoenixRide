@@ -112,6 +112,7 @@ export function returningBooking() {
 export function CustomerPayment({ number, initial, returning = false }) {
   const [info, setInfo] = useState(initial)
   const [locked, lock] = useState(false)
+  const [signIn, setSignIn] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [email, setEmail] = useState('')
@@ -127,6 +128,7 @@ export function CustomerPayment({ number, initial, returning = false }) {
       const data = await post('payments', { number, action, ...fields }, controller.signal)
       if (controller.signal.aborted) return
       lock(!!data.locked)
+      setSignIn(!!data.signIn)
       setInfo(data.payment)
       if (data.checkout) {
         const url = new URL(data.checkout)
@@ -170,7 +172,12 @@ export function CustomerPayment({ number, initial, returning = false }) {
         <Wallet size={18} />
         Delivery payment
       </div>
-      {locked && (
+      {signIn && (
+        <a className="pm-refresh" href="/customer/">
+          Sign in to the booking account to see payment details →
+        </a>
+      )}
+      {locked && !signIn && (
         <form
           className="pm-form"
           onSubmit={(e) => {

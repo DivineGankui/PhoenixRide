@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { Building2, Headset, House, Layers, Package, Route, ScanLine } from 'lucide-react'
+import {
+  Building2,
+  Headset,
+  House,
+  Layers,
+  Package,
+  Route,
+  ScanLine,
+  UserRound,
+} from 'lucide-react'
 import { navItems } from '../content.js'
 import { useMarker, useSectionNavigation } from './useSectionNavigation.js'
 import '../styles/navigation.css'
@@ -145,6 +154,15 @@ export function Header() {
                 </a>
               )
             })}
+            <a
+              className="nav-account"
+              href="/customer/"
+              aria-label="Customer account"
+              title="Customer account"
+            >
+              <UserRound size={19} aria-hidden="true" />
+              <span>My account</span>
+            </a>
           </nav>
           {!mobile && book}
         </div>

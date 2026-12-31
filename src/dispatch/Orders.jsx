@@ -1,4 +1,5 @@
 import { MethodPicker } from '../payments/Payment.jsx'
+import CustomerLink from './CustomerLink.jsx'
 import { StaffPayment } from '../payments/Ledger.jsx'
 import { AreaList, FareCard, useFare } from '../pricing/Fare.jsx'
 import Handover from '../proof/Handover.jsx'
@@ -319,6 +320,7 @@ export function Details({ id, data, close, refreshed }) {
                 <Phone />
               </a>
             </div>
+            {data.user.canEdit && <CustomerLink key={order.id} order={order} updated={setOrder} />}
             {data.user.seeRiders && (
               <RiderSummary
                 order={order}

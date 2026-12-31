@@ -4,6 +4,14 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   base: './',
-  build: { rollupOptions: { input: ['index.html', 'dashboard.html', 'rider.html'] } },
-  server: { proxy: { '/rider/': 'http://127.0.0.1:8000', '/api': 'http://127.0.0.1:8000' } },
+  build: {
+    rollupOptions: { input: ['index.html', 'dashboard.html', 'rider.html', 'customer.html'] },
+  },
+  server: {
+    proxy: {
+      '/customer/': 'http://127.0.0.1:8000',
+      '/rider/': 'http://127.0.0.1:8000',
+      '/api': 'http://127.0.0.1:8000',
+    },
+  },
 })

@@ -48,6 +48,9 @@ function Receipt({ number, fare, payment, onTrack, onReset }) {
       </div>
       <span role="status">{feedback}</span>
       <CustomerPayment number={number} initial={payment} />
+      <a className="book-account" href="/customer/">
+        Open customer dashboard →
+      </a>
       <div className="actions">
         <a className="btn" href="#tracking" onClick={() => onTrack({ number })}>
           <ScanLine aria-hidden="true" />
@@ -91,19 +94,34 @@ function Review({ data, quote, method, setMethod, onEdit, onSubmit, busy, failur
         )}
       </dl>
       <FareCard {...quote} />
+      {quote.fare && (
+        <div className="book-account">
+          {quote.account ? (
+            <>
+              Saving to <b>{quote.customerName}</b> · <a href="/customer/">My account</a>
+            </>
+          ) : (
+            <>
+              Booking as a guest.{' '}
+              <a href="/customer/login/" target="_blank" rel="noreferrer">
+                Sign in
+              </a>{' '}
+              in a new tab, then{' '}
+              <button type="button" onClick={quote.retry}>
+                refresh account
+              </button>{' '}
+              to save this delivery.
+            </>
+          )}
+        </div>
+      )}
       <MethodPicker
         method={method}
         change={setMethod}
         available={quote.momo}
         disabled={busy || quote.loading}
       />
-      {failure ? (
-        <p role="alert">{failure}</p>
-      ) : (
-        <p>
-          We’ll confirm your pickup time by phone.
-        </p>
-      )}
+      {failure ? <p role="alert">{failure}</p> : <p>We’ll confirm your pickup time by phone.</p>}
       <div className="actions">
         <button
           className="btn"
@@ -150,6 +168,7 @@ export default function Booking({ service, onSelect, onTrack }) {
         requestId: submission.current.id,
         fareVersion: quote.fare.version,
         paymentMethod: method,
+        account: quote.account,
       })
       submission.current = null
       setMethod('cash')

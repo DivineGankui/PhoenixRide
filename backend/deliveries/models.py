@@ -46,7 +46,20 @@ class Rider(models.Model):
         return self.name
 
 
+def customer_code():
+    return 'C-' + secrets.token_hex(6).upper()
+
+
+class Customer(models.Model):
+    user = models.OneToOneField('auth.User', related_name='customer', on_delete=models.CASCADE)
+    code = models.CharField(max_length=14, unique=True, default=customer_code, editable=False)
+
+
 class Delivery(models.Model):
+    customer = models.ForeignKey(Customer, null=True, editable=False, on_delete=models.PROTECT,
+                                 related_name='deliveries')
+    linked_by = models.ForeignKey('auth.User', null=True, editable=False, on_delete=models.SET_NULL,
+                                  related_name='+')
     fare = models.JSONField(null=True, editable=False)
     rider = models.ForeignKey(Rider, null=True, blank=True, related_name='deliveries',
                               on_delete=models.PROTECT, editable=False)

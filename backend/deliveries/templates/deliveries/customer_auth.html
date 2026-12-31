@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en-GH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% if mode == 'register' %}Create account{% elif mode == 'password' %}Change password{% else %}Customer sign in{% endif %} | PhoenixRide</title>
+  <link rel="icon" href="/images/phoenixride-logo.png">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:22px;background:#fff;font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif;color:#152039}
+    main{min-height:calc(100dvh - 44px);display:grid;grid-template-columns:1fr 1fr}
+    aside{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at 55% 50%,#ffe1b6,transparent 60%),linear-gradient(145deg,#fff7ee,#ffead8);border-radius:28px;overflow:hidden;padding:45px 0}
+    aside img{width:min(99%,690px);animation:float 6s ease-in-out infinite}
+    aside h2{font-size:clamp(29px,3.3vw,56px);letter-spacing:-.055em;line-height:1.09;margin:28px auto 0;max-width:90%}
+    aside p{max-width:min(380px,85%);font-size:16px;line-height:1.6}
+    section{align-self:center;width:min(406px,81%);margin:28px auto;animation:enter .48s cubic-bezier(.2,.76,.2,1)}
+    a{color:#be3707;text-decoration:none;font-weight:650}
+    a:hover{text-decoration:underline}
+    .brand{display:inline-flex;align-items:center;letter-spacing:-1.15px;font-weight:800;font-size:25px;color:#141e31;margin-bottom:clamp(24px,5vh,55px)}
+    .brand img{width:54px;height:44px;object-fit:cover;scale:1.32;margin-right:9px}
+    .brand span,aside h2 span{color:#e5460c}
+    h1{font-size:clamp(30px,3.25vw,42px);line-height:1.16;letter-spacing:-.054em;margin:0}
+    p{color:#536076;margin:10px 0 23px}
+    label{display:block;margin:15px 0 6px;font-weight:650;font-size:14px}
+    input,button{font:inherit;border-radius:12px;transition:box-shadow .25s,background .25s,transform .25s}
+    input{padding:12px 14px;width:100%;min-height:49px;border:1px solid #ced5df;color:inherit;font-size:16px}
+    :focus-visible{outline:3px solid #ff9d6e;outline-offset:3px}
+    input:focus{outline:none;box-shadow:0 0 0 4px #ff6b241c;border-color:#ed6029}
+    .input{position:relative}
+    .input:has(button) input{padding-right:73px}
+    button{border:none;cursor:pointer;font-weight:650}
+    .toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:9px;background:transparent;color:#475872;font-size:13px}
+    .submit{margin-top:24px;color:white;background:#d94409;box-shadow:0 6px 15px #ec540e24;display:flex;justify-content:center;align-items:center;gap:12px;width:100%;min-height:51px}
+    .submit:hover{background:#bc3806;transform:translateY(-2px)}
+    .submit span{font-size:21px}
+    .errorlist,.alert{padding:10px 12px;list-style:none;border-radius:10px;color:#982833;background:#fff2ef;font-size:14px;margin:9px 0}
+    small{display:block;color:#647088;margin-top:5px}
+    .switch{text-align:center;font-size:14px;margin-top:22px}
+    .back{display:block;color:#526078;text-align:center;font-size:14px;margin-top:30px}
+    @keyframes enter{from{opacity:0;transform:translateY(16px)}}
+    @keyframes float{50%{transform:translateY(-8px)}}
+    @media(max-width:800px){body{padding:0}main{display:block;min-height:0}aside{height:clamp(125px,22vh,200px);border-radius:0 0 30px 30px;padding:0}aside img{width:auto;height:100%}aside h2,aside p{display:none}section{width:min(88%,430px);margin:23px auto 40px}.brand{font-size:21px;margin-bottom:20px}.brand img{width:44px;height:34px}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    @media(max-width:800px) and (max-height:865px){aside{height:134px}label{margin-top:11px}.brand{margin-bottom:14px}.switch{margin-top:14px}.back{margin-top:18px}}
+    .reduce *{animation:none;transition:none}
+  </style>
+</head>
+<body>
+  <script>try{if(localStorage.getItem('phoenixride-reduce-motion')==='true')document.body.className='reduce'}catch{}</script>
+  <main>
+    <aside>
+      <img src="/images/customer-parcel.svg" alt="">
+      <h2>Every delivery.<br><span>One place.</span></h2>
+      <p>Follow a parcel across Accra, check a payment or look up a past delivery.</p>
+    </aside>
+    <section>
+      <a href="/" class="brand"><img src="/images/phoenixride-logo.png" alt="">Phoenix<span>Ride</span></a>
+      {% if mode == 'password' %}
+        <h1>Change password</h1><p>Choose a new password for your customer account.</p>
+      {% elif mode == 'register' %}
+        <h1>Create your account</h1><p>Save new deliveries and payments as you book.</p>
+      {% else %}
+        <h1>Welcome back</h1><p>Sign in to your customer dashboard.</p>
+      {% endif %}
+      {% if user.is_authenticated and mode != 'password' %}
+        <p class="alert">Continuing will switch accounts in this browser. Use a private window to keep your current session open.</p>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          {{ field.label_tag }}
+          <div class="input">
+            {{ field }}
+            {% if field.field.widget.input_type == 'password' %}
+              <button type="button" class="toggle" aria-controls="{{ field.id_for_label }}" aria-pressed="false">Show</button>
+            {% endif %}
+          </div>
+          {% if field.name == 'password1' or field.name == 'new_password1' %}<small>Use at least 8 characters and avoid common passwords.</small>{% endif %}
+          {{ field.errors }}
+        {% endfor %}
+        <button type="submit" class="submit">{% if mode == 'register' %}Create account{% elif mode == 'password' %}Save password{% else %}Sign in{% endif %}<span aria-hidden="true">→</span></button>
+      </form>
+      <div class="switch">
+        {% if mode == 'register' %}Already have an account? <a href="{% url 'customer-login' %}">Sign in</a>
+        {% elif mode == 'password' %}<a href="{% url 'customer-home' %}">Return to dashboard</a>
+        {% else %}New to PhoenixRide? <a href="{% url 'customer-register' %}">Create an account</a>{% endif %}
+      </div>
+      {% if mode != 'password' %}<a class="back" href="/">← Back to website</a>{% endif %}
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll('.toggle').forEach(button => button.onclick = () => {
+      const input = document.getElementById(button.getAttribute('aria-controls'))
+      const show = input.type === 'password'
+      input.type = show ? 'text' : 'password'
+      button.textContent = show ? 'Hide' : 'Show'
+      button.setAttribute('aria-pressed', String(show))
+    })
+  </script>
+</body>
+</html>

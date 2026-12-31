@@ -4,10 +4,17 @@ from django.contrib import admin
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from deliveries import dashboard, payments, notifications, portal, views
+from deliveries import customers, dashboard, payments, notifications, portal, views
 
 urlpatterns = [
     path('', views.home),
+    path('customer/', customers.home, name='customer-home'),
+    path('customer/login/', customers.auth, name='customer-login'),
+    path('customer/register/', customers.auth, {'mode': 'register'}, name='customer-register'),
+    path('customer/password/', customers.auth, {'mode': 'password'}, name='customer-password'),
+    path('customer/logout/', customers.sign_out, name='customer-logout'),
+    path('customer/history/', customers.history),
+    path('dashboard/delivery/<int:pk>/customer/', customers.link),
     path('rider/', portal.home, name='rider-home'),
     path('rider/login/', portal.RiderLogin.as_view(), name='rider-login'),
     path('rider/logout/', portal.sign_out, name='rider-logout'),

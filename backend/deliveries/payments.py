@@ -128,7 +128,12 @@ def customer(request):
     order = Delivery.objects.filter(number=data.get('number', ''), payment__isnull=False).first()
     if not order:
         return error('Payment unavailable.', 404)
-    if order.pk not in request.session.get('bookings', []):
+    if order.customer_id:
+        from .customers import account
+        owner = account(request.user)
+        if not owner or owner.pk != order.customer_id:
+            return JsonResponse({'number': order.number, 'locked': True, 'signIn': True})
+    elif order.pk not in request.session.get('bookings', []):
         phone = re.sub(r'[\s()-]', '', data.get('phone', ''))
         if not phone:
             return JsonResponse({'number': order.number, 'locked': True})

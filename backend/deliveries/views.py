@@ -75,6 +75,11 @@ def create_booking(request, actor=None):
     except ValueError:
         return error('A valid request ID is required.')
     from .payments import grant
+    from .customers import account
+    owner = None if actor else account(request.user)
+    expected = data.pop('account', None)
+    if expected is not None and expected != (owner.code if owner else ''):
+        return error('The signed-in account changed. Reload before booking.', 409)
     method = data.pop('paymentMethod', 'cash')
     if method not in Payment.Method.values:
         return error('Choose Cash on delivery or Mobile Money.')
@@ -89,6 +94,8 @@ def create_booking(request, actor=None):
     with transaction.atomic():
         existing = Delivery.objects.filter(request_id=key).first()
         if existing:
+            if existing.customer_id != (owner.pk if owner else None):
+                return error('This request belongs to another session. Check your history.', 409)
             if any(getattr(existing, k) != v for k, v in form.cleaned_data.items()):
                 return error('This request ID is already in use.', 409)
             if hasattr(existing, 'payment') and existing.payment.method != method:
@@ -105,7 +112,7 @@ def create_booking(request, actor=None):
         if method == 'momo' and (not gateway.enabled() or
                                  (fare['total'] and Decimal(fare['total']) < Decimal('0.10'))):
             return error('Mobile Money is unavailable. Choose cash on delivery.', 409)
-        order = Delivery.objects.create(request_id=key, fare=fare, **form.cleaned_data)
+        order = Delivery.objects.create(request_id=key, customer=owner, fare=fare, **form.cleaned_data)
         Payment.objects.create(delivery=order, method=method,
                                amount=Decimal(fare['total']) if fare['total'] else None)
         if not actor:
@@ -179,4 +186,8 @@ def estimate(request):
     start, end = data['pickup'].strip(), data['destination'].strip()
     if not start or not end or max(len(start), len(end)) > 100 or start.casefold() == end.casefold():
         return error('Enter two different addresses, up to 100 characters each.')
-    return JsonResponse({'fare': pricing.calculate(data, pricing.current()), 'momo': gateway.enabled()})
+    from .customers import account
+    owner = account(request.user)
+    return JsonResponse({'fare': pricing.calculate(data, pricing.current()), 'momo': gateway.enabled(),
+                         'account': owner.code if owner else '',
+                         'customerName': request.user.first_name if owner else ''})

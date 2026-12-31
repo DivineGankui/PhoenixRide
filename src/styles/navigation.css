@@ -338,3 +338,67 @@
     display: none;
   }
 }
+
+/* 04. Customer account entry and booking identity */
+#navigation .nav-account:hover {
+  color: var(--rust);
+  background: #fff2e9;
+}
+#navigation a.nav-account svg {
+  display: block;
+}
+@media (min-width: 1081px) {
+  #navigation .nav-account {
+    flex: none;
+    width: 42px;
+    padding: 0;
+    background: var(--cloud);
+    border-radius: 50%;
+  }
+  #navigation .nav-account span {
+    display: none;
+  }
+  #navigation {
+    margin-left: clamp(0px, calc(21vw - 263px), 52px);
+  }
+  #navigation a {
+    padding-inline: clamp(7px, 0.76vw, 14px);
+  }
+}
+@media (min-width: 1081px) and (max-width: 1320px) {
+  .site-header .bar {
+    width: 94%;
+    gap: 10px;
+  }
+  #navigation {
+    gap: 0;
+  }
+  #navigation a {
+    padding-inline: 7px;
+    font-size: 0.86rem;
+  }
+  #navigation .nav-track::before {
+    display: none;
+  }
+  .site-header .nav-book {
+    padding-inline: 13px;
+  }
+}
+.booking .book-account {
+  display: block;
+  margin: 14px 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.booking .book-account :is(a, button),
+.booking a.book-account {
+  color: var(--rust);
+  font-weight: 650;
+}
+
+.booking .book-account button {
+  display: inline;
+  min-height: 0;
+  font-size: inherit;
+}

@@ -20,6 +20,15 @@ The launcher creates an isolated Python environment, installs Django, installs t
 
 Use the Django address for the built website. Apache alone cannot run the Python API. While editing React, leave Django running and use `npm run dev` in another terminal. Vite forwards /api requests to Django. Restart the launcher to rebuild the version served on port 8000.
 
+## Customer accounts and history
+
+- Sign up at [Create account](http://127.0.0.1:8000/customer/register/) with a full name, unique username and password. Use [Customer sign in](http://127.0.0.1:8000/customer/login/) on later visits. Select the account icon on the website or **My account** in the mobile menu.
+- Customer, rider and staff logins share a Django session in one browser profile. Test another role in a private window or another profile. Use **My account** to change your password, reduce motion or sign out.
+- Select **Book a delivery** after signing in. The review shows the account that will receive the booking. Guests can still book. When signing in from the review, return to the booking tab and press **refresh account** before submitting.
+- **Deliveries** and **Payments** support search by tracking number, route or service. Open a row for its timeline, amount, status and applicable payment actions. The lists refresh every 30 seconds while visible. Close the details panel to refresh the list immediately. Paystack remains in test mode.
+- Migration 0008 keeps earlier bookings unassigned. To link an older or guest delivery, the customer provides the tracking number and the code under **My account**. Dispatch opens that delivery under **Deliveries → Link a customer account**, calls the original booking number and verifies the request before entering the code and confirming. This requires permission to change deliveries. Each booking can be linked once. No other bookings with the same phone number are included.
+- Customers must sign in to see payment information for linked bookings. Guest payment lookup still uses the original booking session or tracking number and phone. Bookings from before the payments upgrade have no payment record.
+
 ## Booking and dispatch
 
 1. Enter the pickup, destination, service, name and phone. Review before submitting. The server validates the details, saves the request and returns a random tracking number. Keep the receipt number. No email or SMS is sent.

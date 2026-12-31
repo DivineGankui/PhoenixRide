@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" fill="none">
+  <defs>
+    <linearGradient id="top" x2=".9" y2=".8"><stop stop-color="#ffe1a3"/><stop offset="1" stop-color="#ffbb6f"/></linearGradient>
+    <linearGradient id="left" x2=".4" y2="1"><stop stop-color="#ffbb68"/><stop offset="1" stop-color="#f18d39"/></linearGradient>
+    <linearGradient id="side" x2=".8" y2=".9"><stop stop-color="#e57a30"/><stop offset="1" stop-color="#c05920"/></linearGradient>
+    <linearGradient id="pin" x2=".65" y2="1"><stop stop-color="#ff8341"/><stop offset=".55" stop-color="#ff5214"/><stop offset="1" stop-color="#d63709"/></linearGradient>
+    <filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+    <pattern id="grid" width="145" height="94" patternUnits="userSpaceOnUse" patternTransform="rotate(-24) skewX(25)">
+      <rect width="136" height="86" rx="8" fill="#ffcd9d" opacity=".44"/>
+      <path d="M0 46H140M46 0V46M86 46V88" stroke="#fff2dd" stroke-width="4"/>
+    </pattern>
+    <radialGradient id="fade"><stop offset=".35" stop-color="white"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <mask id="map"><ellipse cx="329" cy="169" rx="352" ry="169" fill="url(#fade)"/></mask>
+    <path id="route" d="M73 210l103-47q18-9 0-17l-56-24q-18-9 2-18l71-31q17-7 34 1l236 115q18 9 35 0l44-20q17-8 0-16l-82-36"/>
+    <path id="marker" fill-rule="evenodd" d="M0 0C-11-13-39-43-39-65a39 39 0 0 1 78 0C39-43 11-13 0 0Zm0-48a17 17 0 1 0 0-34 17 17 0 0 0 0 34Z"/>
+    <g id="spark"><path d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12" fill="#ff7322"/></g>
+  </defs>
+  <g mask="url(#map)">
+    <rect width="600" height="300" fill="url(#grid)"/>
+    <path d="M0 107L402 296M329 307L601 180M98 0L600 229M0 207L431 10" stroke="#fff9f1" stroke-width="9"/>
+  </g>
+  <use href="#route" stroke="#fff4e9" stroke-width="9" stroke-linecap="round"/>
+  <use href="#route" stroke="#ef6928" stroke-width="3.5" stroke-dasharray="6 9" stroke-linecap="round"/>
+  <ellipse cx="73" cy="210" rx="29" ry="14" fill="#ffab72" opacity=".4"/>
+  <ellipse cx="73" cy="210" rx="13" ry="7" fill="#e85213" stroke="white" stroke-width="4"/>
+  <ellipse cx="452" cy="119" rx="30" ry="9" fill="#cb4606" opacity=".19"/>
+  <ellipse cx="452" cy="119" rx="17" ry="6" fill="#fff3d5"/>
+  <g transform="translate(452 119) scale(.88)">
+    <use href="#marker" x="7" fill="#c93f0e"/>
+    <use href="#marker" fill="url(#pin)"/>
+    <path d="M-32-66A32 32 0 0 1-8-96" stroke="#ffab71" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="299" cy="235" rx="141" ry="30" filter="url(#blur)" fill="#b04713" opacity=".19"/>
+  <path d="M186 220L291 274L449 202L328 179" fill="#924121" opacity=".11"/>
+  <g stroke-linejoin="round" stroke-width="3">
+    <path d="M186 106L293 155V268L186 218Z" stroke="#ec8936" fill="url(#left)"/>
+    <path d="M293 155L411 101V214L293 268Z" stroke="#c56124" fill="url(#side)"/>
+    <path d="M186 106L303 54L411 101L293 155Z" stroke="#ffba72" fill="url(#top)"/>
+    <path d="M229 87L345 131L370 120L255 75" fill="#fff0cd"/>
+    <path d="M345 131L370 120V163L364 162L360 168L355 166L350 172L345 171" fill="#f5ba76"/>
+    <path d="M188 107L293 156L409 103" stroke="white" opacity=".4" stroke-width="2"/>
+    <path d="M293 158V265" stroke="#ffbc76" stroke-width="2"/>
+  </g>
+  <g transform="matrix(1 .46 0 1 201 139)">
+    <rect width="53" height="47" rx="4" fill="#fff8ea"/>
+    <path d="M6 9H32M6 14H19M23 14H38M6 19H29" stroke="#bc8a61" stroke-width="2"/>
+    <path d="M7 25V40M10 25V40M18 25V40M24 25V40M33 25V40M42 25V40" stroke="#342d2f" stroke-width="1.6"/>
+    <path d="M14 25V40M28 25V40M37 25V40M46 25V40" stroke="#342d2f" stroke-width="3"/>
+  </g>
+  <g transform="matrix(1 -.46 0 1 370 189)" stroke="#753410" stroke-linecap="round" stroke-width="2.5"><path d="M0 20H25M6 14V0L2 4M6 0L10 4M19 14V0L15 4M19 0L23 4"/></g>
+  <path d="M271 87l19-9 23 9-20 9Z" fill="#f6994d"/>
+  <use href="#spark" x="208" y="42"/><use href="#spark" x="456" y="230"/>
+  <use href="#spark" transform="translate(156 195) scale(.62)"/><use href="#spark" transform="translate(386 51) scale(.65)"/>
+</svg>

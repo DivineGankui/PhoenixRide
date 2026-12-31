@@ -108,6 +108,7 @@ export default function Footer({ motion, onSelect }) {
                 {label}
               </a>
             ))}
+          <a href="/customer/">Customer dashboard</a>
           <a href="/rider/">Rider login</a>
         </nav>
         <nav aria-label="Book a service" data-reveal>

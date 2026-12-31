@@ -119,6 +119,7 @@ def detail(order, user):
         'assignmentVersion': order.assignment_version,
         'fare': order.fare,
         'payment': payment_data(order, staff=True),
+        'hasCustomer': order.customer_id is not None,
         'notes': order.notes,
         'package': order.package,
         'next': order.allowed_next(),
