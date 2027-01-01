@@ -15,7 +15,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 
 from .dashboard import detail, staff_api
 from .models import Customer, Delivery, Status
-from .settlement import payment_data
+from .settlement import additional_charges, payment_data
 from .views import error, parse_request
 
 
@@ -119,7 +119,8 @@ def summary(order):
         'canReview': order.status == Status.DELIVERED and bool(order.rider_id) and not review,
         'review': {'stars': review.stars, 'comment': review.comment,
                    'state': review.state} if review else None,
-        'events': [{'label': event.get_status_display(), 'at': event.recorded_at}
+        'events': [{'label': event.get_status_display(), 'at': event.recorded_at,
+                    'reason': event.cancellation_reason}
                    for event in sorted(order.events.all(), key=lambda x: x.pk)],
     }
 
@@ -148,9 +149,16 @@ def history(request):
     rows = orders
     if view == 'payments':
         rows = rows.filter(payment__isnull=False)
-        filters = {'paid': paid, 'due': due, 'cash': Q(payment__method='cash'),
+        refunded = Q(payment__refund__state='processed')
+        progress = Q(payment__refund__state__in=['pending', 'processing', 'submitting'])
+        extra = Q(payment__pk__in=additional_charges())
+        refunded &= ~extra
+        progress &= ~extra
+        filters = {'refunded': refunded, 'refunding': progress,
+                   'paid': paid, 'due': due, 'cash': Q(payment__method='cash'),
                    'momo': Q(payment__method='momo'), 'quote': Q(payment__amount=None) & ~Q(status=Status.CANCELLED),
-                   'review': Q(payment__review=True) | Q(status=Status.CANCELLED, payment__paid_at__isnull=False)}
+                   'review': (Q(payment__review=True) | Q(status=Status.CANCELLED, payment__paid_at__isnull=False))
+                   & ~refunded & ~progress}
     else:
         filters = {'active': active, **{s.value: Q(status=s) for s in Status},
                    'to_rate': Q(status=Status.DELIVERED, rider__isnull=False, review__isnull=True)}

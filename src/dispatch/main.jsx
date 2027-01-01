@@ -1,3 +1,4 @@
+import CancellationQueue from '../cancellations/Queue.jsx'
 import ReviewQueue from '../reviews/ReviewQueue.jsx'
 import Ledger from '../payments/Ledger.jsx'
 import Pricing from '../pricing/Pricing.jsx'
@@ -6,6 +7,7 @@ import { ProofLibrary } from '../proof/Receipts.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  RotateCcw,
   Star,
   LayoutDashboard,
   Calculator,
@@ -45,6 +47,7 @@ const sections = {
   reviews: ['Reviews', Star],
   proof: ['Proof of delivery', FileCheck2],
   payments: ['Payments', Wallet],
+  cancellations: ['Cancellations', RotateCcw],
   pricing: ['Pricing', Calculator],
   activity: ['Activity log', History],
   analytics: ['Analytics', ChartColumn],
@@ -317,7 +320,11 @@ function Dashboard() {
   useEffect(() => {
     if (draft === query.q || query.section === 'riders') return
     const timer = setTimeout(() => {
-      if (['activity', 'deliveries', 'proof', 'payments', 'reviews'].includes(query.section))
+      if (
+        ['activity', 'deliveries', 'proof', 'payments', 'reviews', 'cancellations'].includes(
+          query.section,
+        )
+      )
         filter({ q: draft })
       else navigate('deliveries', { q: draft })
     }, 350)
@@ -372,6 +379,7 @@ function Dashboard() {
       </main>
     )
   const { section, days, status, service, rider } = query
+  const cancellations = section === 'cancellations'
   const reviews = section === 'reviews'
   const payments = section === 'payments'
   const pricing = section === 'pricing'
@@ -422,33 +430,44 @@ function Dashboard() {
               ref={search}
               maxLength={100}
               placeholder={
-                reviews
-                  ? 'Search reviews…'
-                  : payments
-                    ? 'Search payments…'
-                    : proof
-                      ? 'Search receipts…'
-                      : fleet
-                        ? 'Search riders…'
-                        : 'Search deliveries…'
+                cancellations
+                  ? 'Search cancellations…'
+                  : reviews
+                    ? 'Search reviews…'
+                    : payments
+                      ? 'Search payments…'
+                      : proof
+                        ? 'Search receipts…'
+                        : fleet
+                          ? 'Search riders…'
+                          : 'Search deliveries…'
               }
               aria-label={
-                reviews
-                  ? 'Search rider, review or tracking number'
-                  : payments
-                    ? 'Search tracking or Paystack reference'
-                    : proof
-                      ? 'Search recipient, tracking number, staff or location'
-                      : fleet
-                        ? 'Search rider name, phone, area or vehicle'
-                        : 'Search tracking number, customer, phone or address'
+                cancellations
+                  ? 'Search customer, tracking or refund reference'
+                  : reviews
+                    ? 'Search rider, review or tracking number'
+                    : payments
+                      ? 'Search tracking or Paystack reference'
+                      : proof
+                        ? 'Search recipient, tracking number, staff or location'
+                        : fleet
+                          ? 'Search rider name, phone, area or vehicle'
+                          : 'Search tracking number, customer, phone or address'
               }
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setDraft('')
                 if (!fleet && e.key === 'Enter') {
-                  if (reviews || payments || activity || proof || section === 'deliveries')
+                  if (
+                    cancellations ||
+                    reviews ||
+                    payments ||
+                    activity ||
+                    proof ||
+                    section === 'deliveries'
+                  )
                     filter({ q: draft })
                   else navigate('deliveries', { q: draft })
                 }
@@ -480,7 +499,7 @@ function Dashboard() {
               {error} <button onClick={() => refresh()}>Retry</button>
             </div>
           )}
-          {!overview && !fleet && !pricing && !payments && !reviews && (
+          {!overview && !fleet && !pricing && !payments && !reviews && !cancellations && (
             <div className="tools">
               <h2 className="mobile">{title}</h2>
               {!report && <SlidersHorizontal size={19} />}
@@ -564,7 +583,9 @@ function Dashboard() {
                   <Metrics data={data} openList={openList} reduced={motion.reduced} />
                 </>
               )}
-              {reviews ? (
+              {cancellations ? (
+                <CancellationQueue data={data} query={query} filter={filter} open={setPanel} />
+              ) : reviews ? (
                 <ReviewQueue
                   data={data}
                   query={query}

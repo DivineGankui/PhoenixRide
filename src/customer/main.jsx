@@ -1,3 +1,4 @@
+import CustomerCancel from '../cancellations/CustomerCancel.jsx'
 import CustomerReview from '../reviews/CustomerReview.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -58,6 +59,8 @@ const paymentFilters = {
   momo: 'Mobile Money · Test',
   quote: 'Awaiting quote',
   review: 'Needs review',
+  refunding: 'Refund in progress',
+  refunded: 'Refunded',
 }
 const date = (stamp, time = false) =>
   new Date(stamp).toLocaleString('en-GB', {
@@ -200,7 +203,7 @@ function Tag({ state, children }) {
   )
 }
 
-function Delivery({ order, reduced, refresh }) {
+function Delivery({ order, reduced, refresh, cancelled }) {
   const p = order.payment
   return (
     <>
@@ -231,7 +234,11 @@ function Delivery({ order, reduced, refresh }) {
       </div>
       {p ? (
         <>
-          <CustomerPayment number={order.number} initial={p} />
+          <CustomerPayment
+            key={order.number + p.state + (p.refund?.status || '')}
+            number={order.number}
+            initial={p}
+          />
           {p.paidAt && (
             <div className="stamp">
               {p.method === 'momo' ? 'Test transaction' : 'Cash collection'} ·{' '}
@@ -242,12 +249,14 @@ function Delivery({ order, reduced, refresh }) {
       ) : (
         <p>This booking predates payment records.</p>
       )}
+      <CustomerCancel key={order.number + '-cancel'} order={order} send={send} done={cancelled} />
       <h3 className="events">Delivery timeline</h3>
       <ol>
         {order.events.map((event, i) => (
           <li key={i}>
             <Check />
             {event.label}
+            {event.reason && ' · ' + event.reason}
             <time>{date(event.at, true)}</time>
           </li>
         ))}
@@ -683,6 +692,15 @@ function Dashboard() {
           ) : (
             <Delivery
               refresh={refresh}
+              cancelled={(result) => {
+                open((current) => (current?.number === result.number ? result : current))
+                save((old) => ({
+                  ...old,
+                  rows: old.rows.map((row) => (row.number === result.number ? result : row)),
+                  featured: old.featured?.number === result.number ? null : old.featured,
+                }))
+                refresh()
+              }}
               order={
                 data?.rows.find((row) => row.number === panel.number) ||
                 (data?.featured?.number === panel.number ? data.featured : panel)

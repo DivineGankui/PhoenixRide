@@ -21,7 +21,7 @@ from django.views.decorators.http import require_GET, require_POST
 from . import gateway
 from .dashboard import detail, staff_api
 from .models import Checkout, Delivery, Payment, Status
-from .settlement import payment_data
+from .settlement import additional_charges, payment_data
 from .views import error, parse_request
 
 
@@ -34,10 +34,20 @@ def ledger(data):
     category = data.get('status')
     cancelled = Q(delivery__status=Status.CANCELLED)
     review = Q(review=True) | (cancelled & Q(paid_at__isnull=False))
-    if category == 'review':
+    refunded = Q(refund__state='processed')
+    progress = Q(refund__state__in=['pending', 'processing', 'submitting'])
+    extra = Q(pk__in=additional_charges())
+    refunded &= ~extra
+    progress &= ~extra
+    review &= ~refunded & ~progress
+    if category == 'refunded':
+        rows = rows.filter(refunded)
+    elif category == 'refunding':
+        rows = rows.filter(progress)
+    elif category == 'review':
         rows = rows.filter(review)
     elif category == 'paid':
-        rows = rows.exclude(review).filter(paid_at__isnull=False)
+        rows = rows.exclude(review | cancelled).filter(paid_at__isnull=False)
     elif category == 'due':
         rows = rows.exclude(review | cancelled).filter(paid_at=None, amount__isnull=False)
     elif category == 'quote':
@@ -182,6 +192,9 @@ def webhook(request):
         return HttpResponse(status=401)
     try:
         event = json.loads(request.body)
+        if str(event.get('event', '')).startswith('refund.'):
+            from .cancellations import webhook as refund_webhook
+            return refund_webhook(event.get('data'))
         if event.get('event') != 'charge.success':
             return HttpResponse()
         ref = event['data']['reference']

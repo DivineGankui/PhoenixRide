@@ -2,7 +2,13 @@
 from django.utils import timezone
 
 from . import gateway
-from .models import Payment, Status
+from .models import Checkout, Payment, Status
+
+
+def additional_charges():
+    """Other successful checkouts on a payment already tied to a refund."""
+    return Checkout.objects.filter(state='success', payment__refund__isnull=False,
+                                   refund__isnull=True).order_by().values('payment_id')
 
 
 def payment_data(order, *, staff=False):
@@ -30,6 +36,29 @@ def payment_data(order, *, staff=False):
         'paidAt': payment.paid_at, 'enabled': gateway.enabled(),
         'sample': bool(order.fare and order.fare.get('sample') and not payment.quoted_by_id),
     }
+    if order.status == Status.CANCELLED:
+        refund = getattr(payment, 'refund', None)
+        if refund:
+            data['refund'] = {
+                'status': refund.state, 'amount': refund.amount, 'approved': refund.approved_at,
+                'processed': refund.processed_at,
+            }
+            data['state'] = 'refunded' if refund.processed_at else (
+                'refunding' if refund.state in ('submitting', 'pending', 'processing') else 'review')
+            if payment.attempts.filter(state='success').exclude(pk=refund.checkout_id).exists():
+                data['state'] = 'review'
+                data['refund']['additionalCharge'] = True
+            if staff:
+                data['refund'].update(reference=refund.reference,
+                                      approver=refund.approved_by.username if refund.approved_by else '')
+        elif online and payment.paid_at:
+            from .cancellations import eligible
+            charge = eligible(payment)
+            data['refund'] = {'status': 'awaiting' if charge else 'manual', 'amount': payment.amount}
+            if staff and charge:
+                attempt = charge
+        elif online and attempt and attempt.state in ('pending', 'starting'):
+            data['unconfirmed'] = True
     if staff:
         data['reference'] = attempt.reference if attempt else ''
         user = payment.collected_by

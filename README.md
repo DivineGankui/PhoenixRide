@@ -67,7 +67,7 @@ Leaflet loads the visible map area from [OpenStreetMap](https://www.openstreetma
 
 1. Enter the pickup, destination, service, name and phone. Review before submitting. The server validates the details, saves the request and returns a random tracking number. Keep the receipt number. No email or SMS is sent.
 2. Sign into the delivery dashboard with your existing Django staff account, open Deliveries, search by tracking number, customer, phone or location, and open the request. Contact the customer about the price and pickup time.
-3. Save each change as it happens. The sequence is Request received, Confirmed, Picked up, Out for delivery and Delivered. Cancellation is possible before delivery. Both cancellation and delivery are final. The history records the staff account and time.
+3. Save each change as it happens. The sequence is Request received, Confirmed, Picked up, Out for delivery and Delivered. Cancellation is possible before delivery. Both cancellation and delivery are final. The history records the account and time of each change.
 4. Enter the number in Track Delivery or use the receipt link. The visible tracker refreshes every 30 seconds until a final stage. The live map appears during eligible deliveries for the booking owner. A tracking number alone shows milestones only. The public lookup omits addresses, names, phone numbers, parcel contents and notes. The contact form remains an email composer.
 
 Use a separate staff account for each dispatcher. Grant staff status and the view permission for Delivery. Grant change for status updates and add for creating bookings. The dashboard and Django admin share one session. Signing out ends both. Reserve superuser access for the owner. To reset an administrator password locally, run the following from the project folder, replacing USERNAME.
@@ -97,7 +97,7 @@ With the server stopped, back up the database before updating. Running the launc
 
 1. With the owner account, open **Dashboard → Riders → Login access**. Pick a unique username and a temporary password. Share those details privately. For delegated account management, a staff account needs **View delivery**, **View rider** and **Can manage rider login access**.
 2. Open [Rider login](http://127.0.0.1:8000/rider/) through the website footer. You can keep dispatch open in another tab. The first login requires a password change. Use the same login access panel to reset or disable credentials. Going off duty preserves access to assigned jobs.
-3. Riders can open assigned jobs, call customers and launch Google Maps for either address. Opening a map sends that address to Google. Riders confirm each step in order. Only dispatch can cancel or reassign work. Updates reach the same delivery record used for tracking. The dashboard refreshes every 30 seconds while visible and when returning to the tab. History keeps the last 30 closed jobs without customer contact details.
+3. Riders can open assigned jobs, call customers and launch Google Maps for either address. Opening a map sends that address to Google. Riders confirm each step in order. Riders cannot cancel or reassign work. Customers can cancel before pickup. Only dispatch can reassign work. Updates reach the same delivery record used for tracking. The dashboard refreshes every 30 seconds while visible and when returning to the tab. History keeps the last 30 closed jobs without customer contact details.
 4. The launcher listens only on this computer. A rider on a separate phone needs a deployed HTTPS site and its address. Keep the local development server private.
 
 ## Proof of delivery
@@ -123,6 +123,14 @@ Use the bell in the dispatch or rider dashboard. Choose **Unread** to filter the
 - Matching uses whole area names, ignoring case and punctuation. More specific names such as East Legon Hills take priority over East Legon. Unknown or conflicting zones and services with blank fees go to dispatch for a manual quote. Nationwide and international shipping start with blank fees. Prices use the selected service and areas. The booking saves the calculated total as the delivery fee.
 - Migration 0006 leaves previous deliveries without a fare. Each new booking stores its own estimate or manual-quote status. The rate card version is checked at submission and retries preserve the original receipt. Fare details are available to dispatch and on the customer’s receipt. They are excluded from public tracking.
 
+## Cancellations and refunds
+
+1. From **Customer → Deliveries**, open your own booking at **Request received** or **Confirmed**. Select **Cancel delivery**, choose a reason and confirm. Cancellation is final. After pickup, contact dispatch. Staff can cancel an undelivered order from its details. The reason appears in the private timeline. Cancelled jobs leave the rider’s active list and stop sharing location.
+2. Open **Dispatch → Cancellations**. Use **Needs attention** to review paid cancellations or outstanding checkouts. Unpaid cash bookings need no refund. On localhost, use **Verify with Paystack** for a pending checkout. A verified late payment goes into review.
+3. For a single verified Mobile Money payment, check the order, reference and amount. Choose **Approve full refund** and **Confirm refund**. This uses the original test transaction and the full charge in GHS. It requires a configured Paystack test key, dispatch access and the Django permission `deliveries.change_refund` (included for superusers). No real funds move.
+4. Use **Check refund status** on localhost. On an HTTPS test site, signed refund events also trigger a lookup. Customers can reopen the delivery or select **Check payment status** to see the latest recorded result.
+5. If confirmation is missing, check the saved refund reference in Paystack. Investigate duplicate charges, failures and requests for more information there. PhoenixRide retains the original request and blocks a second submission. The status check only reads the result.
+
 ## Delivery payments
 
 Stop the local server and back up the SQLite database before upgrading. Run `py run_local.py` to build and apply migration 0007. Payment records start with new bookings. Earlier deliveries keep their original workflow.
@@ -130,7 +138,7 @@ Stop the local server and back up the SQLite database before upgrading. Run `py 
 - **Cash on delivery** is available immediately. At handover, confirm receipt of the full amount and complete proof of delivery. PhoenixRide records the collector, timestamp and proof together. This records cash received by the rider or dispatcher, without tracking subsequent remittance.
 - **Mobile Money** uses [Paystack hosted checkout](https://paystack.com/docs/payments/accept-payments/) in test mode only. Use sample bookings. A verified test transaction unlocks pickup for testing and does not collect real funds. Never dispatch a real parcel based on a test payment.
 - **Manual quotes** require staff with permission to change deliveries. Agree on a fee first, then open **Dashboard → Payments**, choose the booking and set the fee once. The customer can open tracking and check the payment again. Both methods require a fee before pickup.
-- **Payment review** lets staff search by tracking number or Paystack reference, filter by method or status, and recheck a checkout. Investigate reversals, duplicate successes and payments received after cancellation in Paystack. No automatic refunds or manual overrides are provided.
+- **Payment review** lets staff search by tracking number or Paystack reference, filter by method or status, and recheck a checkout. Investigate reversals, duplicate successes and payments received after cancellation in Paystack. Full test refunds require staff approval. Staff cannot manually mark refunds as processed.
 
 ### Test Paystack locally
 

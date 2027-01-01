@@ -79,6 +79,7 @@ def event_info(event):
         'id': event.delivery_id,
         'status': event.status,
         'time': event.recorded_at,
+        'reason': event.cancellation_reason,
         'actor': actor_name(event.actor) if event.actor else (
             'Website' if event.status == Status.RECEIVED else 'Former staff'
         ),
@@ -187,6 +188,7 @@ def workspace(request):
     orders = Delivery.objects.all()
     result = {
         'user': {'name': actor_name(user), 'username': user.get_username(),
+                 'canRefund': user.has_perm('deliveries.change_refund'),
                  'canPrice': user.has_perm('deliveries.change_ratecard'),
                  'canEdit': user.has_perm('deliveries.change_delivery'),
                  'canAdd': user.has_perm('deliveries.add_delivery'),
@@ -196,6 +198,9 @@ def workspace(request):
         'services': SERVICES,
         'labels': dict(Status.choices),
     }
+    if section == 'cancellations':
+        from .cancellations import queue
+        return JsonResponse({**result, **queue(data)})
     if section == 'reviews':
         if not result['user']['seeReviews']:
             return error('You cannot view rider reviews.', 403)

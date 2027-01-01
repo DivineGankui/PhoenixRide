@@ -1,3 +1,4 @@
+import Reason from '../cancellations/Reason.jsx'
 import { MethodPicker } from '../payments/Payment.jsx'
 import CustomerLink from './CustomerLink.jsx'
 import { StaffPayment } from '../payments/Ledger.jsx'
@@ -191,6 +192,7 @@ export function Details({ id, data, close, refreshed }) {
   const [order, setOrder] = useState(null)
   const [error, setError] = useState('')
   const [choice, setChoice] = useState('')
+  const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState('')
   const [retry, setRetry] = useState(0)
@@ -212,6 +214,7 @@ export function Details({ id, data, close, refreshed }) {
     try {
       const fresh = await request('delivery/' + id + '/status/', {
         status: choice,
+        ...(choice === 'cancelled' && { reason }),
         expected: order.status,
       })
       setOrder(fresh)
@@ -300,6 +303,7 @@ export function Details({ id, data, close, refreshed }) {
             <Badge status={order.status} labels={data.labels} />
             <TrackingNumber number={order.number} />
             <StaffPayment
+              canRefund={data.user.canRefund}
               key={order.id}
               order={order}
               edit={data.user.canEdit}
@@ -369,6 +373,7 @@ export function Details({ id, data, close, refreshed }) {
                   <i />
                   <div>
                     <strong>{data.labels[event.status]}</strong>
+                    {event.reason && <span>{event.reason}</span>}
                     <small>
                       {event.actor} ·{' '}
                       {displayTime(event.time, {
@@ -402,14 +407,20 @@ export function Details({ id, data, close, refreshed }) {
                   <p>
                     {['cancelled', 'delivered'].includes(choice) ? 'This change is final. ' : ''}The
                     customer will see this update.
+                    {choice === 'cancelled' &&
+                      order.payment?.paidAt &&
+                      ' Review the payment separately for a refund.'}
                   </p>
+                  {choice === 'cancelled' && (
+                    <Reason value={reason} change={setReason} disabled={busy} staff />
+                  )}
                   <div className="actions">
                     <button disabled={busy} onClick={() => setChoice('')} className="outline">
                       Go back
                     </button>
                     <button
                       className={'primary ' + (choice === 'cancelled' ? 'danger' : '')}
-                      disabled={busy}
+                      disabled={busy || (choice === 'cancelled' && !reason)}
                       onClick={update}
                     >
                       {busy ? (

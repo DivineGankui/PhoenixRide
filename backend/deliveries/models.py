@@ -105,6 +105,7 @@ class StatusEvent(models.Model):
         REPRESENTATIVE = 'representative', 'Authorised person'
         RECEPTION = 'reception', 'Reception or security'
 
+    cancellation_reason = models.CharField(max_length=60, blank=True, editable=False)
     # Only populated on new, confirmed handovers. Older events have no proof.
     recipient = models.CharField(max_length=100, blank=True, editable=False)
     received_by = models.CharField(max_length=16, choices=ReceivedBy, blank=True, editable=False)
@@ -224,3 +225,30 @@ class Review(models.Model):
         constraints = [
             models.CheckConstraint(condition=models.Q(stars__range=(1, 5)), name='review_stars_1_to_5'),
         ]
+
+
+class Refund(models.Model):
+    """One full test refund per cancelled payment, with a stable provider reference."""
+    class State(models.TextChoices):
+        SUBMITTING = 'submitting', 'Submitting'
+        UNKNOWN = 'unknown', 'Verify refund'
+        PENDING = 'pending', 'Pending'
+        PROCESSING = 'processing', 'Processing'
+        ATTENTION = 'needs-attention', 'Needs attention'
+        FAILED = 'failed', 'Failed'
+        PROCESSED = 'processed', 'Processed'
+
+    payment = models.OneToOneField(Payment, on_delete=models.PROTECT, related_name='refund')
+    checkout = models.OneToOneField(Checkout, on_delete=models.PROTECT, related_name='refund')
+    reference = models.CharField(max_length=64, unique=True)
+    transaction_id = models.CharField(max_length=32)
+    amount = models.DecimalField(max_digits=8, decimal_places=2)
+    state = models.CharField(max_length=16, choices=State, default=State.SUBMITTING, db_index=True)
+    approved_by = models.ForeignKey('auth.User', null=True, on_delete=models.SET_NULL, related_name='+')
+    approved_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    processed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        default_permissions = ('view', 'change')
+        constraints = [models.CheckConstraint(condition=models.Q(amount__gt=0), name='positive_refund')]

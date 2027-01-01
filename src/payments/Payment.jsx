@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react'
+import RefundStatus from '../cancellations/RefundStatus.jsx'
 import { post } from '../api.js'
 import { money } from '../pricing/Fare.jsx'
 import './payment.css'
@@ -26,6 +27,8 @@ export const states = {
   pending: 'Verification pending',
   cancelled: 'Cancelled',
   review: 'Needs review',
+  refunding: 'Refund in progress',
+  refunded: 'Refunded',
 }
 
 export function MethodPicker({ method, change, available, disabled }) {
@@ -165,7 +168,11 @@ export function CustomerPayment({ number, initial, returning = false }) {
   const pending = info?.state === 'pending'
   const mobile = info?.method === 'momo'
   const canPay = mobile && ['due', 'failed', 'abandoned', 'pending'].includes(info.state)
-  const canRefresh = info && !['paid', 'cancelled', 'review'].includes(info.state)
+  const canRefresh =
+    info &&
+    (info.unconfirmed ||
+      (info.refund && !info.refund.processed) ||
+      !['paid', 'cancelled', 'review', 'refunded'].includes(info.state))
   return (
     <div className="pm-box">
       <div className="pm-title">
@@ -211,7 +218,15 @@ export function CustomerPayment({ number, initial, returning = false }) {
               Dispatch will confirm your fee. Check back here using your tracking number.
             </div>
           )}
-          {info.state === 'review' && (
+          <RefundStatus payment={info} />
+          {info.state === 'cancelled' && (
+            <div className="pm-tip">
+              {info.unconfirmed
+                ? 'Do not complete checkout. Check again if you already approved payment.'
+                : 'Delivery cancelled. No payment is due.'}
+            </div>
+          )}
+          {info.state === 'review' && !info.refund && (
             <div className="pm-tip">Contact dispatch about this payment. Do not pay again.</div>
           )}
           {info.state === 'paid' && (

@@ -1,3 +1,4 @@
+import RefundAction from '../cancellations/RefundAction.jsx'
 import { useState } from 'react'
 import {
   ArrowUpRight,
@@ -13,7 +14,7 @@ import { money } from '../pricing/Fare.jsx'
 import { Summary, states } from './Payment.jsx'
 import './ledger.css'
 
-export function StaffPayment({ order, edit, updated }) {
+export function StaffPayment({ order, edit, updated, canRefund }) {
   const [amount, setAmount] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -44,7 +45,13 @@ export function StaffPayment({ order, edit, updated }) {
         </div>
       )}
       {p.reference && <small className="pm-ref">{p.reference}</small>}
-      {p.state === 'review' && (
+      <RefundAction order={order} canRefund={canRefund} updated={updated} />
+      {p.unconfirmed && (
+        <div className="pm-tip">
+          A checkout may still be open. Verify it before dismissing this cancellation.
+        </div>
+      )}
+      {p.state === 'review' && !p.refund && (
         <div role="alert">
           Review the transaction in Paystack before taking further action. No automatic refund has
           been issued.
@@ -80,7 +87,7 @@ export function StaffPayment({ order, edit, updated }) {
           </button>
         </form>
       )}
-      {edit && p.reference && (
+      {edit && p.reference && (!p.refund || p.refund.status === 'manual') && (
         <button type="button" className="pm-refresh" disabled={busy} onClick={() => apply('check')}>
           <RefreshCw size={15} />
           Verify with Paystack
@@ -130,6 +137,8 @@ export default function Ledger({ data, query, filter, open }) {
           <option value="paid">Paid</option>
           <option value="quote">Awaiting quote</option>
           <option value="review">Needs review</option>
+          <option value="refunding">Refund in progress</option>
+          <option value="refunded">Refunded</option>
         </select>
       </div>
       {!data.rows.length ? (

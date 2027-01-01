@@ -153,9 +153,19 @@ def track(request):
     })
 
 
+CANCELLATION_REASONS = ('Plans changed', 'Incorrect pickup or drop-off', 'Duplicate booking',
+                        'Delivery timing', 'Payment issue', 'Other')
+STAFF_REASONS = ('Customer request', 'Rider unavailable', 'Service unavailable', 'Cancelled by dispatch')
+
+
 def save_transition(order, data, actor):
     """Called inside each dashboard's locked transaction after transition checks."""
     proof = {}
+    if data['status'] == Status.CANCELLED:
+        reason = data.get('reason', 'Cancelled by dispatch')
+        if reason not in CANCELLATION_REASONS + STAFF_REASONS:
+            return error('Select a cancellation reason.')
+        proof['cancellation_reason'] = reason
     if data['status'] == Status.DELIVERED:
         form = HandoverForm(data)
         if not form.is_valid():
