@@ -110,12 +110,15 @@ def home(request):
 
 
 def summary(order):
-    # Exclude private notes, phone numbers, staff, recipients and gateway references.
+    review = getattr(order, 'review', None)
     return {
         'number': order.number, 'type': order.type, 'pickup': order.pickup,
         'destination': order.destination, 'created': order.created_at,
         'status': order.status, 'label': order.get_status_display(),
         'payment': payment_data(order),
+        'canReview': order.status == Status.DELIVERED and bool(order.rider_id) and not review,
+        'review': {'stars': review.stars, 'comment': review.comment,
+                   'state': review.state} if review else None,
         'events': [{'label': event.get_status_display(), 'at': event.recorded_at}
                    for event in sorted(order.events.all(), key=lambda x: x.pk)],
     }
@@ -135,7 +138,7 @@ def history(request):
     view = data.get('view', 'overview')
     if view not in ('overview', 'deliveries', 'payments'):
         return error('Unknown view.')
-    orders = owner.deliveries.select_related('payment').prefetch_related('events').order_by('-created_at', '-pk')
+    orders = owner.deliveries.select_related('payment', 'review').prefetch_related('events').order_by('-created_at', '-pk')
     active = ~Q(status__in=[Status.DELIVERED, Status.CANCELLED])
     due = Q(payment__amount__isnull=False, payment__paid_at=None, payment__review=False) & ~Q(status=Status.CANCELLED)
     paid = Q(payment__paid_at__isnull=False, payment__review=False) & ~Q(status=Status.CANCELLED)
@@ -149,7 +152,8 @@ def history(request):
                    'momo': Q(payment__method='momo'), 'quote': Q(payment__amount=None) & ~Q(status=Status.CANCELLED),
                    'review': Q(payment__review=True) | Q(status=Status.CANCELLED, payment__paid_at__isnull=False)}
     else:
-        filters = {'active': active, **{s.value: Q(status=s) for s in Status}}
+        filters = {'active': active, **{s.value: Q(status=s) for s in Status},
+                   'to_rate': Q(status=Status.DELIVERED, rider__isnull=False, review__isnull=True)}
     if data.get('filter') in filters:
         rows = rows.filter(filters[data['filter']])
     term = data.get('q', '').strip()[:100]

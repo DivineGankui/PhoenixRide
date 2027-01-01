@@ -178,6 +178,7 @@ def manage_access(request, pk):
 @rider_required
 @require_GET
 def jobs(request, account):
+    from .reviews import performance
     rider = account.rider
     orders = Delivery.objects.filter(rider=rider)
     active = orders.filter(status__in=OPEN).order_by('created_at', 'pk')
@@ -185,6 +186,7 @@ def jobs(request, account):
     now = timezone.localtime()
     return JsonResponse({
         'now': now,
+        'ratings': performance(rider),
         'profile': {'id': rider.pk, 'name': rider.name, 'area': rider.area,
                     'onDuty': rider.on_duty, 'vehicle': rider.get_vehicle_display(),
                     'plate': rider.plate},

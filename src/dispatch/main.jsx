@@ -1,3 +1,4 @@
+import ReviewQueue from '../reviews/ReviewQueue.jsx'
 import Ledger from '../payments/Ledger.jsx'
 import Pricing from '../pricing/Pricing.jsx'
 import Inbox from '../notifications/Inbox.jsx'
@@ -5,6 +6,7 @@ import { ProofLibrary } from '../proof/Receipts.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  Star,
   LayoutDashboard,
   Calculator,
   Wallet,
@@ -40,6 +42,7 @@ const sections = {
   overview: ['Dashboard', LayoutDashboard],
   deliveries: ['Deliveries', Package],
   riders: ['Riders', Motorbike],
+  reviews: ['Reviews', Star],
   proof: ['Proof of delivery', FileCheck2],
   payments: ['Payments', Wallet],
   pricing: ['Pricing', Calculator],
@@ -79,6 +82,7 @@ function WorkspaceNav({ data, query, navigate, close }) {
           .filter(
             ([key]) =>
               (key !== 'riders' || data.user.seeRiders) &&
+              (key !== 'reviews' || data.user.seeReviews) &&
               (key !== 'pricing' || data.user.canPrice),
           )
           .map(([section, [name, Icon]]) => (
@@ -313,7 +317,7 @@ function Dashboard() {
   useEffect(() => {
     if (draft === query.q || query.section === 'riders') return
     const timer = setTimeout(() => {
-      if (['activity', 'deliveries', 'proof', 'payments'].includes(query.section))
+      if (['activity', 'deliveries', 'proof', 'payments', 'reviews'].includes(query.section))
         filter({ q: draft })
       else navigate('deliveries', { q: draft })
     }, 350)
@@ -368,6 +372,7 @@ function Dashboard() {
       </main>
     )
   const { section, days, status, service, rider } = query
+  const reviews = section === 'reviews'
   const payments = section === 'payments'
   const pricing = section === 'pricing'
   const fleet = section === 'riders'
@@ -417,29 +422,33 @@ function Dashboard() {
               ref={search}
               maxLength={100}
               placeholder={
-                payments
-                  ? 'Search payments…'
-                  : proof
-                    ? 'Search receipts…'
-                    : fleet
-                      ? 'Search riders…'
-                      : 'Search deliveries…'
+                reviews
+                  ? 'Search reviews…'
+                  : payments
+                    ? 'Search payments…'
+                    : proof
+                      ? 'Search receipts…'
+                      : fleet
+                        ? 'Search riders…'
+                        : 'Search deliveries…'
               }
               aria-label={
-                payments
-                  ? 'Search tracking or Paystack reference'
-                  : proof
-                    ? 'Search recipient, tracking number, staff or location'
-                    : fleet
-                      ? 'Search rider name, phone, area or vehicle'
-                      : 'Search tracking number, customer, phone or address'
+                reviews
+                  ? 'Search rider, review or tracking number'
+                  : payments
+                    ? 'Search tracking or Paystack reference'
+                    : proof
+                      ? 'Search recipient, tracking number, staff or location'
+                      : fleet
+                        ? 'Search rider name, phone, area or vehicle'
+                        : 'Search tracking number, customer, phone or address'
               }
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setDraft('')
                 if (!fleet && e.key === 'Enter') {
-                  if (payments || activity || proof || section === 'deliveries')
+                  if (reviews || payments || activity || proof || section === 'deliveries')
                     filter({ q: draft })
                   else navigate('deliveries', { q: draft })
                 }
@@ -471,7 +480,7 @@ function Dashboard() {
               {error} <button onClick={() => refresh()}>Retry</button>
             </div>
           )}
-          {!overview && !fleet && !pricing && !payments && (
+          {!overview && !fleet && !pricing && !payments && !reviews && (
             <div className="tools">
               <h2 className="mobile">{title}</h2>
               {!report && <SlidersHorizontal size={19} />}
@@ -555,7 +564,15 @@ function Dashboard() {
                   <Metrics data={data} openList={openList} reduced={motion.reduced} />
                 </>
               )}
-              {payments ? (
+              {reviews ? (
+                <ReviewQueue
+                  data={data}
+                  query={query}
+                  filter={filter}
+                  refresh={refresh}
+                  open={setPanel}
+                />
+              ) : payments ? (
                 <Ledger data={data} query={query} filter={filter} open={setPanel} />
               ) : pricing ? (
                 <Pricing data={data} refresh={refresh} />

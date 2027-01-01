@@ -200,3 +200,27 @@ class Checkout(models.Model):
             models.UniqueConstraint(fields=['payment'], condition=models.Q(state__in=['starting', 'pending']),
                                     name='one_active_checkout'),
         ]
+
+
+class Review(models.Model):
+    """Completed deliveries keep their customer and final rider."""
+    class State(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        APPROVED = 'approved', 'Approved'
+        HIDDEN = 'hidden', 'Hidden'
+
+    delivery = models.OneToOneField(Delivery, on_delete=models.CASCADE, related_name='review')
+    stars = models.PositiveSmallIntegerField()
+    comment = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    state = models.CharField(max_length=10, choices=State, default=State.PENDING, db_index=True)
+    revision = models.PositiveIntegerField(default=1)
+    moderated_by = models.ForeignKey('auth.User', null=True, on_delete=models.SET_NULL, related_name='+')
+    moderated_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        default_permissions = ('view', 'change')
+        constraints = [
+            models.CheckConstraint(condition=models.Q(stars__range=(1, 5)), name='review_stars_1_to_5'),
+        ]

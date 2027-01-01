@@ -1,3 +1,4 @@
+import RiderRating from '../reviews/RiderRating.jsx'
 import { useSharing, ShareJob, SharingBar } from '../live/Sharing.jsx'
 import { Summary } from '../payments/Payment.jsx'
 import Inbox from '../notifications/Inbox.jsx'
@@ -479,6 +480,7 @@ function Portal() {
       <main>
         {error && <p role="alert">{error}</p>}
         <Overview data={data} />
+        <RiderRating ratings={data.ratings} />
         <SharingBar sharing={sharing} />
         <div className="job-toolbar">
           <h2>

@@ -175,6 +175,7 @@ def filter_orders(query, data):
 @staff_api
 @require_POST
 def workspace(request):
+    from . import reviews
     # Use a request body so names and phone searches stay out of URL history.
     data = parse_request(request, 180)
     if isinstance(data, HttpResponse):
@@ -189,12 +190,16 @@ def workspace(request):
                  'canPrice': user.has_perm('deliveries.change_ratecard'),
                  'canEdit': user.has_perm('deliveries.change_delivery'),
                  'canAdd': user.has_perm('deliveries.add_delivery'),
-                 'admin': user.is_superuser, **riders.rider_permissions(user)},
+                 'admin': user.is_superuser, **riders.rider_permissions(user), **reviews.permissions(user)},
         'now': now,
         'counts': counts(orders),
         'services': SERVICES,
         'labels': dict(Status.choices),
     }
+    if section == 'reviews':
+        if not result['user']['seeReviews']:
+            return error('You cannot view rider reviews.', 403)
+        return JsonResponse({**result, **reviews.workspace(data)})
     if section == 'payments':
         from .payments import ledger
         return JsonResponse({**result, **ledger(data)})

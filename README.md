@@ -41,6 +41,16 @@ Each row uses separate session and CSRF cookies. Sign out of each row separately
 - Migration 0008 keeps earlier bookings unassigned. To link an older or guest delivery, the customer provides the tracking number and the code under **My account**. Dispatch opens that delivery under **Deliveries → Link a customer account**, calls the original booking number and verifies the request before entering the code and confirming. This requires permission to change deliveries. Each booking can be linked once. No other bookings with the same phone number are included.
 - Customers must sign in to see payment information for linked bookings. Guest payment lookup still uses the original booking session or tracking number and phone. Bookings from before the payments upgrade have no payment record.
 
+## Customer ratings and rider reviews
+
+Run `py run_local.py` to apply migration 0009 and rebuild all three dashboards. Existing completed deliveries with a linked customer and an assigned rider are eligible immediately.
+
+1. In the customer dashboard, open **Deliveries** and select **Ready to rate**. Open a delivery, choose one to five stars and optionally add up to 500 characters. Submit once per delivery. Customers can reopen the delivery to see the moderation status. Dispatch must verify and link guest bookings first.
+2. In the admin dashboard, open **Reviews**. Search by rider, tracking number or comment. Filter by rating and moderation status. Select the tracking number to check the delivery. Approve legitimate reviews regardless of rating. Hide spam, abuse and comments containing personal details. Moderators can reverse a decision. PhoenixRide records the latest moderator and decision time and preserves the original rating and text.
+3. In the rider dashboard, open **Rider rating** for the average, star distribution and five most recent approved comments. Only approved ratings count. The rider feedback panel omits customer names and booking details. Submitted text appears exactly as written. Public tracking never includes reviews.
+
+Superusers have full access. Other dispatch staff need delivery and rider viewing access plus **Can view review** to read the queue. Grant **Can change review** to moderators. Dashboards refresh every 30 seconds when visible.
+
 ## Live rider tracking
 
 1. Create a delivery on the website as a signed-in customer. Assign it to an on-duty rider. After confirmation and pickup, the rider can share during **Picked up** or **Out for delivery**.

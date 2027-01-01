@@ -1,3 +1,4 @@
+import CustomerReview from '../reviews/CustomerReview.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -21,6 +22,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Star,
   Smartphone,
   UserRound,
   Wallet,
@@ -41,6 +43,7 @@ const views = [
 ]
 const deliveryFilters = {
   active: 'Active deliveries',
+  to_rate: 'Ready to rate',
   received: 'Request received',
   confirmed: 'Confirmed',
   picked_up: 'Picked up',
@@ -81,7 +84,11 @@ async function send(path, body, signal) {
     window.location.replace('/customer/login/')
     return null
   }
-  if (!response.ok) throw Error()
+  if (!response.ok) {
+    const error = Error()
+    error.responseMessage = (await response.json().catch(() => null))?.error
+    throw error
+  }
   return response.json()
 }
 
@@ -193,7 +200,7 @@ function Tag({ state, children }) {
   )
 }
 
-function Delivery({ order, reduced }) {
+function Delivery({ order, reduced, refresh }) {
   const p = order.payment
   return (
     <>
@@ -205,6 +212,7 @@ function Delivery({ order, reduced }) {
       {!['delivered', 'cancelled'].includes(order.status) && (
         <LiveTracking key={order.number} number={order.number} reduced={reduced} />
       )}
+      <CustomerReview key={'review-' + order.number} order={order} refresh={refresh} send={send} />
       <div className="stops">
         <div>
           <CircleDot />
@@ -341,7 +349,15 @@ function OrderRow({ row, payments, index, open }) {
         {payments ? (
           <Tag state={p?.state}>{states[p?.state]}</Tag>
         ) : (
-          <Tag state={row.status}>{row.label}</Tag>
+          <>
+            <Tag state={row.status}>{row.label}</Tag>
+            {(row.canReview || row.review) && (
+              <span className="rv-prompt">
+                <Star size={13} fill="currentColor" />
+                {row.canReview ? 'Rate rider' : row.review.stars + '/5'}
+              </span>
+            )}
+          </>
         )}
       </span>
       <span className="amount">
@@ -666,8 +682,11 @@ function Dashboard() {
             />
           ) : (
             <Delivery
-              order={data?.rows.find((row) => row.number === panel.number) ||
-                (data?.featured?.number === panel.number ? data.featured : panel)}
+              refresh={refresh}
+              order={
+                data?.rows.find((row) => row.number === panel.number) ||
+                (data?.featured?.number === panel.number ? data.featured : panel)
+              }
               reduced={motion.reduced}
             />
           )}
